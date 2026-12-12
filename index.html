@@ -359,14 +359,10 @@ a{color:inherit;text-decoration:none}
       <div class="text-center space-y-1">
         <span class="inline-block text-3xl">👋</span>
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">تسجيل الدخول لأول مرة</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">سجّل بحساب جوجل أو بريدك الإلكتروني مرة واحدة، وبعدها ستدخل برمزك السري فقط.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">سجّل بحساب Google أو بريدك الإلكتروني لربط حسابك وتفعيل المتابعة.</p>
       </div>
 
-      <button id="googleDemoBtn" type="button"
-        class="w-full flex items-center justify-center gap-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
-        <span class="font-bold text-base text-blue-600 dark:text-blue-400">G</span>
-        <span>المتابعة بحساب Google</span>
-      </button>
+      
 
       <div class="relative">
         <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
@@ -374,6 +370,7 @@ a{color:inherit;text-decoration:none}
       </div>
 
       <form id="registerForm" class="space-y-3.5">
+        <button id="firebaseGoogleSignInBtn" type="button" class="w-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-[13px] font-black shrink-0">G</span> تسجيل الدخول عن طريق حساب Google</button>
         <div>
           <label for="regName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">اسم الطالب الثلاثي</label>
           <input id="regName" type="text" required placeholder="مثلاً: حسين مرتضى عبد الجبار"
@@ -383,7 +380,13 @@ a{color:inherit;text-decoration:none}
           <label for="regEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">البريد الإلكتروني (لاستعادة الرمز عند نسيانه)</label>
           <input id="regEmail" type="email" required placeholder="ali@example.com"
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
+        
+          <p id="regEmailError" class="hidden text-xs text-rose-600 dark:text-rose-400 font-semibold mt-1"></p>
+          <p id="regEmailStatus" class="hidden text-xs text-emerald-700 dark:text-emerald-300 font-semibold mt-1"></p></div>
+        <div>
+          <label for="regPassword" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">كلمة مرور لحساب Firebase (6 أحرف+ لإرسال رابط التحقق)</label>
+          <input id="regPassword" type="password" minlength="6" placeholder="اختياري: مثال Pass@123"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="regBirthYear" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">سنة الميلاد</label>
@@ -408,6 +411,7 @@ a{color:inherit;text-decoration:none}
           حفظ الحساب والبدء
         </button>
       </form>
+      
     </section>
 
     <!-- 2. GOOGLE SET-PIN STEP -->
@@ -521,31 +525,55 @@ a{color:inherit;text-decoration:none}
               <h2 class="text-base font-bold text-slate-900 dark:text-white">📅 جدول الحصص الأسبوعي</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">اكتب دروس كل يوم (مفصولة بفاصلة مثلاً: رياضيات، فيزياء، عربي)</p>
             </div>
-            <button id="saveScheduleBtn" type="button" class="bg-slate-800 dark:bg-emerald-600 hover:bg-slate-900 dark:hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
-              حفظ الجدول
-            </button>
+            
           </div>
-          <div id="scheduleGrid" class="space-y-2.5"></div>
-        </div>
 
+          <div id="aiQuickChips" class="flex flex-wrap gap-2 mb-2"></div>
+          <form id="aiForm" class="flex gap-2 items-center bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-emerald-500">
+            <input id="aiImageInput" type="file" accept="image/*" class="hidden" />
+            <button id="aiImageBtn" type="button" title="إرفاق صورة مادة أو ملزمة"
+              class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </button>
+            <button id="aiMicBtn" type="button" title="التحدث بالصوت"
+              class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700 transition shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
+            </button>
+            <input id="aiQuestionInput" type="text" placeholder="اكتب سؤالك أو أرفق صورة مادة/ملزمة..."
+              class="flex-1 bg-transparent px-2 py-2 text-sm text-slate-900 dark:text-white focus:outline-none" />
+            <button id="aiSendBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition shrink-0">
+              إرسال
+            </button>
+          </form>
+          <p id="micStatusText" class="hidden text-xs text-rose-600 dark:text-rose-400 font-semibold"></p>
+        </div>
       </section>
 
-      <!-- TAB 4: STAGE-AWARE AI ASSISTANT -->
-      <section id="tab-ai" class="hidden flex flex-col gap-3 min-h-[76vh]">
+      
+      <!-- TAB 4: AI ASSISTANT -->
+      <section id="tab-ai" class="hidden flex-col gap-3 min-h-[76vh]">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex-1 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">🤖 المساعد الذكي المخصص لمرحلتك</h2>
-              <p id="aiStageLabel" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5"></p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">🤖 المساعد الذكي المخصص لمرحلتك</h2>
+              <p id="micStatusText" class="text-xs text-slate-500 dark:text-slate-400">اسأل عن المنهج العراقي أو أرفق صورة كتاب/ملزمة</p>
             </div>
             <span id="aiModeBadge" class="text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 px-2.5 py-1 rounded-full font-semibold">
               وضع تجريبي (اربط Gemini API من الإعدادات)
             </span>
           </div>
 
-          <div id="aiQuickChips" class="flex flex-wrap gap-2"></div>
+          
 
-          <div id="aiChatBox" class="flex-1 min-h-[420px] max-h-[74vh] overflow-y-auto space-y-3 p-3.5 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 ai-chat-expand"></div>
+          <div id="aiChatBox" class="flex-1 min-h-[400px] max-h-[70vh] overflow-y-auto space-y-3 p-3.5 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 ai-chat-expand"></div>
 
           <div id="aiImagePreviewBar" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
             <img id="aiImagePreviewImg" alt="معاينة الصورة" class="w-14 h-14 rounded-lg object-cover border border-emerald-300 dark:border-emerald-700 shrink-0" />
@@ -582,7 +610,6 @@ a{color:inherit;text-decoration:none}
               إرسال
             </button>
           </form>
-          <p id="micStatusText" class="hidden text-xs text-rose-600 dark:text-rose-400 font-semibold"></p>
         </div>
       </section>
 
@@ -597,7 +624,7 @@ a{color:inherit;text-decoration:none}
               <input id="birthYearInput" type="number" min="2005" max="2016"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <button id="updateBirthBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+            <button id="saveBirthYearBtn" id="updateBirthBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
               حفظ المواليد
             </button>
           </div>
@@ -609,6 +636,19 @@ a{color:inherit;text-decoration:none}
               <button type="button" data-branch="علمي" class="branch-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">العلمي</button>
               <button type="button" data-branch="أدبي" class="branch-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">الأدبي</button>
             </div>
+          </div>
+        
+          <div class="pt-2 flex flex-wrap items-center gap-2">
+            <label for="settingsGradeSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-400">تغيير الصف مباشرة:</label>
+            <select id="settingsGradeSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+              <option value="auto">تلقائي حسب المواليد</option>
+              <option value="7">الأول المتوسط</option>
+              <option value="8">الثاني المتوسط</option>
+              <option value="9">الثالث المتوسط</option>
+              <option value="10">الرابع الإعدادي</option>
+              <option value="11">الخامس الإعدادي</option>
+              <option value="12">السادس الإعدادي</option>
+            </select>
           </div>
         </div>
 
@@ -661,6 +701,7 @@ a{color:inherit;text-decoration:none}
               اختبار الاتصال
             </button>
           </form>
+          
           <p id="apiKeyTestResult" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 hidden"></p>
         </div>
 
@@ -710,6 +751,7 @@ a{color:inherit;text-decoration:none}
               حسين مرتضى عبد الجبار • حسن علي عبد الرسول • جود مرتضى عبد الجبار • Google AI
             </p>
           </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 pt-1">الإصدار 2026-12-13</p>
         </div>
       </section>
 
@@ -739,6 +781,18 @@ a{color:inherit;text-decoration:none}
       const device = isIPad ? "ipad" : (isTablet ? "tablet" : (window.innerWidth >= 1024 ? "desktop" : "phone"));
       document.documentElement.setAttribute("data-device", device);
     })();
+
+    
+    // Optional Firebase config for real Google Auth / Email Verification (populate after publishing)
+    window.FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBZ_tBOEcwEK2_IMgedSesQWDfYaAAaKfU",
+      authDomain: "mutafawwiq-app-31388.firebaseapp.com",
+      projectId: "mutafawwiq-app-31388",
+      storageBucket: "mutafawwiq-app-31388.firebasestorage.app",
+      messagingSenderId: "540439761753",
+      appId: "1:540439761753:web:167ef0db8ec50f69ef3248",
+      measurementId: "G-CG4CCCRYSN"
+    };
 
     const CURRENT_YEAR = 2026;
     const STORAGE_KEY = "iraq_secondary_app_v5";
@@ -1497,7 +1551,7 @@ a{color:inherit;text-decoration:none}
       "7-التربية الأخلاقية": { title: "كتاب التربية الأخلاقية — الأول المتوسط (PDF)", url: "https://talabiraq.com/grade-1-middle/" }
     };
 
-    const TEXTBOOK_ONLY_SUBJECTS = new Set(["التربية الأخلاقية", "جرائم حزب البعث البائد"]);
+    const TEXTBOOK_ONLY_SUBJECTS = new Set(["التربية الأخلاقية", "جرائم حزب البعث البائد", "الأدب والنصوص"]);
 
     const SUBJECT_ICONS = {
       "التربية الأخلاقية": "🕊️",
@@ -1533,6 +1587,7 @@ a{color:inherit;text-decoration:none}
       unlocked: false,
       googleSetupPending: false,
       completedPomodoros: 0,
+      welcomedOnce: false,
       watchedPlaylists: {}
     };
 
@@ -1555,6 +1610,7 @@ a{color:inherit;text-decoration:none}
             state.schedule = parsed.schedule || state.schedule;
             state.apiKey = parsed.apiKey || "";
             state.completedPomodoros = parsed.completedPomodoros || 0;
+            state.welcomedOnce = Boolean(parsed.welcomedOnce);
             state.watchedPlaylists = parsed.watchedPlaylists || {};
           }
         }
@@ -1572,6 +1628,7 @@ a{color:inherit;text-decoration:none}
           schedule: state.schedule,
           apiKey: state.apiKey,
           completedPomodoros: state.completedPomodoros,
+          welcomedOnce: state.welcomedOnce,
           watchedPlaylists: state.watchedPlaylists
         }));
       } catch (_) {}
@@ -1675,7 +1732,7 @@ a{color:inherit;text-decoration:none}
 
     function getActiveGradeInfo(user) {
       const overrideNum = user.gradeOverride && user.gradeOverride !== "auto" ? parseInt(user.gradeOverride, 10) : null;
-      const approxGrade = overrideNum || (CURRENT_YEAR - user.birthYear - 5);
+      const approxGrade = overrideNum || (user.birthYear ? (CURRENT_YEAR - user.birthYear - 5) : 7);
       const gradeObj = SECONDARY_GRADES.find((g) => g.id === approxGrade) || null;
       if (!gradeObj) return null;
       const isPrep = gradeObj.id >= 10;
@@ -1688,6 +1745,15 @@ a{color:inherit;text-decoration:none}
       e.preventDefault();
       const nameVal = (document.getElementById("regName")?.value || "").trim();
       const emailVal = (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
+      const emailErrEl = document.getElementById("regEmailError");
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailVal)) {
+        if (emailErrEl) {
+          emailErrEl.textContent = "اكتب بريداً إلكترونياً صحيحاً (مثل name@gmail.com).";
+          emailErrEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (emailErrEl) { emailErrEl.textContent = ""; emailErrEl.classList.add("hidden"); }
       const birthVal = parseInt(document.getElementById("regBirthYear")?.value || "2012", 10);
       const gradeVal = document.getElementById("regGradeSelect")?.value || "auto";
       state.account = {
@@ -1701,6 +1767,10 @@ a{color:inherit;text-decoration:none}
       state.unlocked = true;
       state.googleSetupPending = false;
       saveStorage();
+      if (!state.welcomedOnce && state.account && state.account.name) {
+        state.welcomedOnce = true;
+        showToast(`مرحباً بك يا ${state.account.name}!`);
+      }
       notifyAccountEmail("تم إنشاء الحساب وتسجيل الدخول");
       renderApp();
     });
@@ -1748,611 +1818,31 @@ a{color:inherit;text-decoration:none}
 
       list.innerHTML = state.notes.map((n) => `
         <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-block text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 rounded-full mb-1">${n.subject}</span>
-              <h4 class="font-bold text-slate-900 dark:text-white">${n.title}</h4>
+                      <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 rounded-full mb-1">${n.subject}</span>
+                <h4 class="font-bold text-slate-900 dark:text-white">${n.title}</h4>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-share-note="${n.id}" class="share-note-btn text-xs text-emerald-700 dark:text-emerald-300 font-bold hover:underline px-2 py-1">مشاركة</button>
+                <button type="button" data-delete-note="${n.id}" class="text-xs text-rose-600 hover:underline px-2 py-1">حذف</button>
+              </div>
             </div>
-            <button type="button" data-id="${n.id}" class="delete-note-btn text-xs text-rose-600 hover:underline shrink-0">حذف</button>
-          </div>
-          <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line">${n.body}</p>
-          <p class="text-[11px] text-slate-400">${n.createdAt}</p>
-        </article>
-      `).join("");
-    }
-
-    // Study Tools: Focus Timer, Exemption Calculator, Weekly Schedule
-    function updateTimerUI() {
-      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
-      const secs = String(timerSeconds % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
-      document.getElementById("completedSessionsCount").textContent = String(state.completedPomodoros);
-      document.getElementById("timerToggleBtn").textContent = timerRunning ? "إيقاف" : "ابدأ";
-    }
-
-    document.getElementById("timerToggleBtn").addEventListener("click", () => {
-      if (timerRunning) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        updateTimerUI();
-      } else {
-        clearInterval(timerInterval);
-        timerRunning = true;
-        updateTimerUI();
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerUI();
-          } else {
-            clearInterval(timerInterval);
-            timerRunning = false;
-            state.completedPomodoros++;
-            timerSeconds = 25 * 60;
-            saveStorage();
-            updateTimerUI();
-            showToast("🎉 أحسنت! أكملت جلسة دراسة مدتها 25 دقيقة. خذ 5 دقائق راحة.");
-          }
-        }, 1000);
+            <p class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">${n.body}</p>
+          </article>
+        `).join("");
       }
-    });
 
-    document.getElementById("timerResetBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      timerSeconds = 25 * 60;
-      updateTimerUI();
-    });
-
-    function renderStudyTools(subjects) {
-      updateTimerUI();
-      // Exemption inputs
-      const grid = document.getElementById("exemptionInputsGrid");
-      grid.innerHTML = subjects.map((subj) => {
-        const val = state.scores[subj] !== undefined ? state.scores[subj] : "";
-        return `
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">${subj}</label>
-            <input type="number" min="0" max="100" data-subj="${subj}" value="${val}" placeholder="0-100"
-              class="exemption-score-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      function openPdfModal(subjectName, gradeLabel, targetUrl) {
+        document.getElementById("modalTitle").textContent = `📘 كتاب المنهج: ${subjectName} (${gradeLabel})`;
+        document.getElementById("modalBody").innerHTML = `
+          <p class="text-sm text-slate-600 dark:text-slate-300">الكتاب الرسمي بصيغة PDF:</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">فتح الكتاب ↗</a>
+            <button id="copyPdfUrlBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-xs">نسخ الرابط</button>
           </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">ملاحظة: إذا منعت نافذة المعاينة فتح الرابط مباشرة، اضغط «نسخ الرابط» وافتحه في Safari أو Chrome (وعند رفع الموقع سيعمل الزر مباشرة).</p>
         `;
-      }).join("");
-
-      // Schedule inputs
-      const todayIndex = new Date().getDay(); // 0=Sun..4=Thu
-      document.getElementById("scheduleGrid").innerHTML = WEEK_DAYS.map((day, idx) => {
-        const isToday = idx === todayIndex;
-        const val = state.schedule[day] || "";
-        return `
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl ${isToday ? "bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800" : "bg-slate-50 dark:bg-slate-800/50"}">
-            <span class="w-24 text-xs font-bold ${isToday ? "text-emerald-800 dark:text-emerald-300" : "text-slate-700 dark:text-slate-300"} shrink-0">
-              ${day} ${isToday ? "(اليوم)" : ""}
-            </span>
-            <input type="text" data-day="${day}" value="${val}" placeholder="اكتب مواد هذا اليوم..."
-              class="schedule-day-input flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("calcExemptionBtn").addEventListener("click", () => {
-      const inputs = document.querySelectorAll(".exemption-score-input");
-      const values = [];
-      const individualExempt = [];
-      let hasLow = false;
-
-      inputs.forEach((inp) => {
-        const subj = inp.dataset.subj;
-        const v = parseFloat(inp.value);
-        if (!isNaN(v) && v >= 0 && v <= 100) {
-          state.scores[subj] = v;
-          values.push(v);
-          if (v < 75) hasLow = true;
-          if (v >= 90) individualExempt.push(subj);
-        }
-      });
-      saveStorage();
-
-      const resBox = document.getElementById("exemptionResultBox");
-      if (values.length === 0) {
-        resBox.className = "rounded-xl p-4 text-sm font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800";
-        resBox.textContent = "أدخل درجاتك أولاً ثم اضغط احسب الإعفاء.";
-        resBox.classList.remove("hidden");
-        return;
-      }
-
-      const avg = values.reduce((a, b) => a + b, 0) / values.length;
-      const avgFormatted = avg.toFixed(2);
-      const isGeneral = avg >= 85 && !hasLow && values.length === inputs.length;
-
-      if (isGeneral) {
-        resBox.className = "rounded-xl p-4 text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800";
-        resBox.textContent = `🎉 مبارك! معدلك ${avgFormatted}% — أنت مشمول بالإعفاء العام (معدل 85+ ولا درجة أقل من 75).`;
-      } else {
-        resBox.className = "rounded-xl p-4 text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700";
-        const indText = individualExempt.length > 0
-          ? `المواد المعفاة فردياً (90+): ${individualExempt.join("، ")}.`
-          : "لا توجد مواد 90+ للإعفاء الفردي حتى الآن.";
-        resBox.textContent = `معدلك الحالي: ${avgFormatted}% (غير مشمول بالإعفاء العام). ${indText}`;
-      }
-      resBox.classList.remove("hidden");
-    });
-
-    document.getElementById("saveScheduleBtn").addEventListener("click", () => {
-      document.querySelectorAll(".schedule-day-input").forEach((inp) => {
-        state.schedule[inp.dataset.day] = inp.value.trim();
-      });
-      saveStorage();
-      showToast("تم حفظ جدول الحصص الأسبوعي!");
-    });
-
-    // AI Assistant
-    function normalizeAr(str) {
-      return str
-        .replace(/[أإآ]/g, "ا")
-        .replace(/ة/g, "ه")
-        .replace(/ى/g, "ي")
-        .replace(/[ًٌٍَُِّْ]/g, "")
-        .toLowerCase();
-    }
-
-    function generateStageAiReply(question, gradeLabel) {
-      const q = normalizeAr(question.trim());
-
-      if (q.includes("اقسام الكلام") || q.includes("اسم وفعل وحرف")) {
-        return `📖 **أقسام الكلام (${gradeLabel}) — شرح ومثال إعرابي:**\n\n` +
-          `ينقسم الكلام إلى ثلاثة أقسام: **الاسم**، **الفعل**، و**الحرف**.\n\n` +
-          `• **مثال إعرابي كامل:** «**كتبَ الطالبُ في الدفترِ**»\n` +
-          `  - **كتبَ:** فعل ماضٍ مبني على الفتح الظاهر على آخره.\n` +
-          `  - **الطالبُ:** اسم (فاعل مرفوع وعلامة رفعه الضمة الظاهرة).\n` +
-          `  - **في:** حرف جر مبني على السكون لا محل له من الإعراب.\n` +
-          `  - **الدفترِ:** اسم مجرور بحرف الجر وعلامة جره الكسرة الظاهرة.`;
-      }
-
-      if (q.includes("معرب") || q.includes("مبني")) {
-        return `📘 **المعرب والمبني (${gradeLabel}) — شرح وأمثلة إعرابية:**\n\n` +
-          `1️⃣ **المُعرَب:** هو اللفظ الذي تتغيّر حركة آخره بتغيّر موقعه في الجملة.\n` +
-          `• مثال: جاءَ **الطالبُ** / رأيتُ **الطالبَ** / مررتُ ب**الطالبِ**.\n\n` +
-          `2️⃣ **المَبني:** هو اللفظ الذي تلازم آخره حركة واحدة لا تتغيّر (أسماء الإشارة، الضمائر، الأسماء الموصولة، الفعل الماضي والأمر).\n` +
-          `• مثال إعرابي: **جاءَ هذا الطالبُ**\n` +
-          `  - **جاءَ:** فعل ماضٍ مبني على الفتح.\n` +
-          `  - **هذا:** اسم إشارة مبني على السكون في محل رفع فاعل.\n` +
-          `  - **الطالبُ:** بدل مرفوع وعلامة رفعه الضمة الظاهرة.`;
-      }
-
-      const wantsQuiz = q.includes("اسئله") || q.includes("سؤال") || q.includes("اختبار") || q.includes("امتحان") || q.includes("نموذج");
-      if (wantsQuiz) {
-        if (q.includes("رياضيات")) {
-          return `📐 **أسئلة تدريبية — رياضيات (${gradeLabel}):**\n\n` +
-            `س1: احسب قيمة القوى التالية:  2⁴  و  (-3)²  و  5⁰.\n` +
-            `س2: اكتب العدد (70000) بالصورة العلمية.\n` +
-            `س3: حل المعادلة:  x + 12 = 30  ثم  3y = -27.\n\n` +
-            `✅ **الأجوبة للتحقق:**\nج1: 16 ، 9 ، 1\nج2: 7 × 10⁴\nج3: x = 18 ، y = -9`;
-        }
-        if (q.includes("عربي") || q.includes("لغه عربيه") || q.includes("قواعد")) {
-          return `📖 **أسئلة تدريبية — اللغة العربية (${gradeLabel}):**\n\n` +
-            `س1: بيّن نوع الكلمات (اسم / فعل / حرف): «كتبَ الطالبُ في الدفترِ».\n` +
-            `س2: استخرج الاسم المعرب والاسم المبني: «نجحَ الذي اجتهدَ».\n` +
-            `س3: أعرب ما تحته خط: «سَلّمتُ على **أخيك**».\n\n` +
-            `✅ **الأجوبة:**\nج1: كتبَ (فعل)، الطالبُ (اسم)، في (حرف)، الدفترِ (اسم).\nج2: «الذي» اسم موصول مبني على السكون.\nج3: أخيك: اسم مجرور بالياء لأنه من الأسماء الخمسة.`;
-        }
-        if (q.includes("فيزياء")) {
-          return `⚡ **أسئلة تدريبية — الفيزياء (${gradeLabel}):**\n\n` +
-            `س1: عرّف المادة، واذكر حالاتها الثلاث.\n` +
-            `س2: ما قانون الكثافة؟ وما وحدة قياسها؟\n` +
-            `س3: جسم كتلته 200 g وحجمه 50 cm³، احسب كثافته.\n\n` +
-            `✅ **الأجوبة:**\nج2: ρ = m / V\nج3: ρ = 200 ÷ 50 = 4 g/cm³.`;
-        }
-        if (q.includes("كيمياء")) {
-          return `🧪 **أسئلة تدريبية — الكيمياء (${gradeLabel}):**\n\n` +
-            `س1: ما الفرق بين التغير الفيزيائي والكيميائي؟\n` +
-            `س2: ممّ تتكون الذرة؟\n\n` +
-            `✅ **الأجوبة:**\nج1: الفيزيائي لا ينتج مادة جديدة، الكيميائي ينتج مادة جديدة.\nج2: نواة (بروتونات + ونيوترونات متعادلة) وتدور حولها إلكترونات -.`;
-        }
-        if (q.includes("احياء")) {
-          return `🧬 **أسئلة تدريبية — الأحياء (${gradeLabel}):**\n\n` +
-            `س1: ما فائدة المجهر؟ ومن اكتشف الخلية؟\n` +
-            `س2: اذكر ثلاث عضيات في الخلية مع وظيفتها.\n\n` +
-            `✅ **الأجوبة:**\nج1: تكبير الأجسام الدقيقة؛ روبرت هوك.\nج2: النواة (التنظيم)، الميتوكوندريا (الطاقة)، الغشاء البلازمي (مرور المواد).`;
-        }
-        if (q.includes("انكليزي") || q.includes("انجليزي")) {
-          return `🔤 **أسئلة تدريبية — الإنكليزي (${gradeLabel}):**\n\n` +
-            `Q1: Change to Past Simple: He (go) to school yesterday.\n` +
-            `Q2: Make a question: She visited Baghdad last week.\n\n` +
-            `✅ **Answers:** 1) went   2) Did she visit Baghdad last week?`;
-        }
-        if (q.includes("اسلاميه")) {
-          return `🕌 **أسئلة تدريبية — التربية الإسلامية (${gradeLabel}):**\n\n` +
-            `س1: ما تعريف المدّ؟ وما حروفه الثلاثة؟\n` +
-            `✅ **التلميح:** الألف الساكنة المفتوح ما قبلها، الواو الساكنة المضموم ما قبلها، الياء الساكنة المكسور ما قبلها.`;
-        }
-        return `📝 حدّد لي اسم المادة (مثلاً: «سوي لي أسئلة رياضيات» أو «أسئلة فيزياء») وسأجهّز لك اختباراً فورياً لمرحلة **${gradeLabel}**!`;
-      }
-
-      if (q.includes("جدول") || q.includes("خطه") || q.includes("دراسه")) {
-        return `📅 **خطة دراسة مقترحة لمرحلة ${gradeLabel}:**\n• استخدم **مؤقت التركيز** في تبويب «أدواتي» (25 دقيقة دراسة + 5 دقائق راحة).\n• دوّن أهم القوانين في تبويب «ملاحظاتي».`;
-      }
-
-      return `أنا مضبوط على منهج **${gradeLabel}**. في الوضع التجريبي أجيب عن المواضيع الجاهزة (مثل أقسام الكلام، المعرب والمبني، وأسئلة المواد). وللإجابة عن **أي سؤال مفتوح** في المنهج بدقة كاملة، أضف مفتاح Gemini API المجاني من **الإعدادات**.`;
-    }
-
-    function updateAiBadge() {
-      const badge = document.getElementById("aiModeBadge");
-      if (!badge) return;
-      if (state.apiKey) {
-        badge.textContent = "🟢 متصل بـ Gemini AI المباشر";
-        badge.className = "text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full font-semibold";
-      } else {
-        badge.textContent = "وضع تجريبي (اربط Gemini API من الإعدادات)";
-        badge.className = "text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 px-2.5 py-1 rounded-full font-semibold";
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function formatBasicMarkdown(str) {
-      const safe = escapeHtml(str);
-      return safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    }
-
-    async function fetchGeminiWithTimeout(url, payload, timeoutMs = 15000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        let data = null;
-        try {
-          data = await res.json();
-        } catch (_) {}
-        return { ok: res.ok, status: res.status, data };
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          throw new Error("TIMEOUT: انتهت مهلة الاتصال بـ Gemini API (15 ثانية). تحقق من الإنترنت أو VPN.");
-        }
-        throw new Error("NETWORK: تعذّر الوصول إلى خوادم Google (قد يكون بسبب حظر الشبكة أو CORS).");
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    let pendingAiImage = null;
-
-    function setPendingAiImage(imgObj) {
-      pendingAiImage = imgObj || null;
-      const bar = document.getElementById("aiImagePreviewBar");
-      const img = document.getElementById("aiImagePreviewImg");
-      const nameEl = document.getElementById("aiImagePreviewName");
-      if (!bar || !img || !nameEl) return;
-      if (pendingAiImage) {
-        img.src = pendingAiImage.dataUrl;
-        nameEl.textContent = pendingAiImage.name || "صورة مرفقة";
-        bar.classList.remove("hidden");
-      } else {
-        img.src = "";
-        nameEl.textContent = "";
-        bar.classList.add("hidden");
-      }
-    }
-
-    function compressImageFile(file, maxSide = 1280, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("تعذّر قراءة الصورة."));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("تعذّر تحميل الصورة."));
-          img.onload = () => {
-            let w = img.width || 1;
-            let h = img.height || 1;
-            if (w > maxSide || h > maxSide) {
-              if (w >= h) {
-                h = Math.round((h * maxSide) / w);
-                w = maxSide;
-              } else {
-                w = Math.round((w * maxSide) / h);
-                h = maxSide;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            const base64 = dataUrl.split(",")[1] || "";
-            resolve({ name: file.name || "صورة.jpg", mimeType: "image/jpeg", base64, dataUrl });
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function callLiveGemini(question, gradeLabel, imageObj = null) {
-      const key = (state.apiKey || "").trim();
-      if (!key) throw new Error("NO_KEY");
-
-      const systemPrompt = `أنت معلم عراقي خبير تساعد طالب في مرحلة (${gradeLabel}) ضمن المنهج العراقي الرسمي. التزم بدقة بهذه القواعد:
-1. قدّم أمثلة وتمارين من الكتاب المنهجي العراقي الرسمي قدر الإمكان، ولا تخترع أمثلة عشوائية من عندك؛ وإذا لم تكن متأكداً من نص مثال أو رقم صفحة فاذكر ذلك بوضوح ولا تختلق.
-2. التزم بأسماء المواضيع والفصول الحقيقية للمرحلة والمادة.
-3. ممنوع منعاً باتاً اختصار (الفيزياء، الكيمياء، الأحياء) بكلمة "علوم"؛ اذكر كل مادة باسمها الصريح دائماً (الفيزياء، الكيمياء، الأحياء).
-4. اجعل الشرح واضحاً ومباشراً ومناسباً لمستوى الطالب.`;
-
-      const historyContents = state.aiMessages
-        .filter((m) => m && (m.role === "user" || m.role === "ai") && !m.text.startsWith("⏳") && !m.text.startsWith("⚠️"))
-        .slice(-6)
-        .map((m) => ({
-          role: m.role === "user" ? "user" : "model",
-          parts: [{ text: m.text }]
-        }));
-
-      const currentParts = [{ text: systemPrompt + "\n\nسؤال الطالب: " + question }];
-      if (imageObj && imageObj.base64) {
-        currentParts.push({
-          inlineData: {
-            mimeType: imageObj.mimeType || "image/jpeg",
-            data: imageObj.base64
-          }
-        });
-      }
-
-      historyContents.push({
-        role: "user",
-        parts: currentParts
-      });
-
-      const payload = { contents: historyContents };
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-      let lastErrorMsg = "";
-
-      for (const model of models) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-        const { ok, status, data } = await fetchGeminiWithTimeout(url, payload, 20000);
-        if (ok) {
-          const replyText = data?.candidates?.[0]?.content?.parts
-            ?.map((p) => p.text || "")
-            .join("")
-            .trim();
-          if (replyText) return replyText;
-          lastErrorMsg = "لم يرجع النموذج نصاً واضحاً.";
-          continue;
-        }
-        const apiMsg = data?.error?.message || `HTTP ${status}`;
-        lastErrorMsg = `${model}: ${apiMsg}`;
-        if (status === 400 || status === 401 || status === 403 || status === 429) {
-          throw new Error(apiMsg);
-        }
-      }
-      throw new Error(lastErrorMsg || "فشل الاتصال بجميع نماذج Gemini المتاحة.");
-    }
-
-    async function testGeminiConnection(keyValue) {
-      const key = (keyValue || "").trim();
-      if (!key) return { ok: false, message: "أدخل مفتاح API أولاً." };
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
-      try {
-        const { ok, status, data } = await fetchGeminiWithTimeout(url, {
-          contents: [{ role: "user", parts: [{ text: "اكتب كلمة: متصل" }] }]
-        }, 12000);
-        if (ok) {
-          return { ok: true, message: "🟢 الاتصال ناجح! المفتاح فعّال ويعمل مع Gemini." };
-        }
-        const apiMsg = data?.error?.message || `رمز الخطأ ${status}`;
-        return { ok: false, message: `🔴 المفتاح محفوظ، لكن تعذّر فحصه من المتصفح: ${apiMsg}` };
-      } catch (err) {
-        return { ok: false, message: `🔴 المفتاح محفوظ، لكن تعذّر فحصه من المتصفح: ${err.message || "تعذّر الاتصال"}` };
-      }
-    }
-
-    function renderAiChat() {
-      const box = document.getElementById("aiChatBox");
-      if (!box) return;
-      box.innerHTML = state.aiMessages.map((m) => {
-        const htmlText = formatBasicMarkdown(m.text);
-        const imgHtml = m.imageDataUrl
-          ? `<img src="${escapeHtml(m.imageDataUrl)}" alt="صورة مرفقة" class="max-h-48 rounded-xl mb-2 object-contain border border-white/20" />`
-          : "";
-        if (m.role === "user") {
-          return `<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tl-xs bg-emerald-600 text-white px-3.5 py-2.5 text-sm whitespace-pre-line">${imgHtml}${htmlText}</div></div>`;
-        }
-        return `<div class="flex justify-start"><div class="max-w-[85%] rounded-2xl rounded-tr-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 px-3.5 py-2.5 text-sm whitespace-pre-line">${imgHtml}${htmlText}</div></div>`;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendAiQuestion(text, imageObj = null) {
-      const info = state.account ? getActiveGradeInfo(state.account) : null;
-      const gradeLabel = info ? info.label : "المرحلة الثانوية";
-      const cleanText = (text || "").trim() || (imageObj ? "اشرح لي محتوى هذه الصورة ضمن المنهج العراقي." : "");
-      if (!cleanText && !imageObj) return;
-
-      state.aiMessages.push({
-        role: "user",
-        text: cleanText,
-        imageDataUrl: imageObj ? imageObj.dataUrl : ""
-      });
-
-      if (state.apiKey && state.apiKey.trim()) {
-        state.aiMessages.push({ role: "ai", text: "⏳ جاري التفكير..." });
-        renderAiChat();
-        try {
-          const liveReply = await callLiveGemini(cleanText, gradeLabel, imageObj);
-          state.aiMessages[state.aiMessages.length - 1] = { role: "ai", text: liveReply };
-        } catch (err) {
-          const reason = err && err.message ? err.message : "خطأ غير معروف";
-          state.aiMessages[state.aiMessages.length - 1] = {
-            role: "ai",
-            text: `⚠️ تعذّر إتمام الرد المباشر من Gemini (${reason}).\n\nإليك إجابة محلية سريعة:\n` + generateStageAiReply(cleanText, gradeLabel)
-          };
-        }
-        renderAiChat();
-      } else {
-        const extra = imageObj ? "ملاحظة: تحليل الصور يحتاج ربط مفتاح Gemini API من الإعدادات.\n\n" : "";
-        state.aiMessages.push({ role: "ai", text: extra + generateStageAiReply(cleanText, gradeLabel) });
-        renderAiChat();
-      }
-    }
-
-    document.getElementById("aiQuickChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".ai-chip-btn");
-      if (!btn) return;
-      sendAiQuestion(btn.dataset.prompt);
-    });
-
-    document.getElementById("aiImageBtn").addEventListener("click", () => {
-      document.getElementById("aiImageInput").click();
-    });
-
-    document.getElementById("aiImageInput").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageFile(file);
-        setPendingAiImage(compressed);
-      } catch (err) {
-        showToast(err.message || "تعذّر تحميل الصورة.");
-      }
-      e.target.value = "";
-    });
-
-    document.getElementById("aiClearImageBtn").addEventListener("click", () => {
-      setPendingAiImage(null);
-    });
-
-    document.getElementById("aiForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("aiQuestionInput");
-      const text = input.value.trim();
-      const imgToSend = pendingAiImage;
-      if (!text && !imgToSend) return;
-      input.value = "";
-      setPendingAiImage(null);
-      sendAiQuestion(text, imgToSend);
-    });
-
-    // Voice Speech-to-Text
-    let activeRecognition = null;
-    let isListening = false;
-    const aiMicBtn = document.getElementById("aiMicBtn");
-    const micStatusText = document.getElementById("micStatusText");
-
-    function stopListeningUI() {
-      isListening = false;
-      aiMicBtn.classList.remove("bg-rose-600", "text-white", "animate-pulse");
-      aiMicBtn.classList.add("text-slate-600", "dark:text-slate-300");
-      micStatusText.classList.add("hidden");
-    }
-
-    aiMicBtn.addEventListener("click", () => {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast("متصفحك لا يدعم الكتابة الصوتية. استخدم Chrome أو Safari عند فتح الرابط.");
-        return;
-      }
-      if (isListening && activeRecognition) {
-        activeRecognition.stop();
-        stopListeningUI();
-        return;
-      }
-      try {
-        activeRecognition = new SpeechRec();
-        activeRecognition.lang = "ar-IQ";
-        activeRecognition.interimResults = true;
-        activeRecognition.continuous = false;
-
-        isListening = true;
-        aiMicBtn.classList.remove("text-slate-600", "dark:text-slate-300");
-        aiMicBtn.classList.add("bg-rose-600", "text-white", "animate-pulse");
-        micStatusText.textContent = "● جاري الاستماع... تحدّث الآن (اضغط المايك للإيقاف)";
-        micStatusText.classList.remove("hidden");
-
-        activeRecognition.onresult = (event) => {
-          let transcript = "";
-          for (let i = 0; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          document.getElementById("aiQuestionInput").value = transcript.trim();
-        };
-        activeRecognition.onerror = (ev) => {
-          stopListeningUI();
-          if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
-            showToast("صلاحية المايك محظورة في نافذة المعاينة؛ سيعمل تلقائياً عند فتح الرابط في متصفح هاتفك.");
-          } else {
-            showToast("لم يتم التقاط صوت واضح. حاول التحدث قرب الميكروفون.");
-          }
-        };
-        activeRecognition.onend = () => stopListeningUI();
-        activeRecognition.start();
-      } catch (_) {
-        stopListeningUI();
-        showToast("تعذّر تشغيل الميكروفون في نافذة المعاينة الحالية.");
-      }
-    });
-
-    function copyTextSafe(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast("تم نسخ الرابط! الصقه في المتصفح إذا لم يفتح تلقائياً.");
-        }).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("تم نسخ الرابط! الصقه في المتصفح إذا لم يفتح تلقائياً.");
-      } catch (_) {
-        showToast("الرابط: " + text);
-      }
-      document.body.removeChild(ta);
-    }
-
-    // Modals for PDF & YouTube (Textbooks only, no study guides)
-    function openPdfModal(subjectName, gradeObj, gradeLabel) {
-      document.getElementById("modalTitle").textContent = `📘 كتاب المنهج: ${subjectName} (${gradeLabel})`;
-      const specific = DIRECT_PDF_LINKS[`${gradeObj.id}-${subjectName}`];
-      const targetUrl = specific ? specific.url : "https://talabiraq.com/books/";
-      const title = specific ? specific.title : `كتاب ${subjectName} — ${gradeLabel} (PDF)`;
-
-      document.getElementById("modalBody").innerHTML = `
-        <div class="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 space-y-3">
-          <div>
-            <div class="font-bold text-emerald-950 dark:text-emerald-100">${title}</div>
-            <div class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">الكتاب المنهجي الرسمي بصيغة PDF</div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="${targetUrl}" target="_blank" rel="noopener noreferrer"
-               class="text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
-              فتح الكتاب ↗
-            </a>
-            <button type="button" id="copyPdfUrlBtn"
-               class="bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-slate-700 text-emerald-800 dark:text-emerald-200 font-bold py-2 px-3 rounded-xl text-xs transition">
-              نسخ الرابط 📋
-            </button>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">ملاحظة: إذا منعت نافذة المعاينة فتح الرابط مباشرة، اضغط «نسخ الرابط» وافتحه في Safari أو Chrome (وعند رفع الموقع سيعمل الزر مباشرة).</p>
-      `;
       document.getElementById("copyPdfUrlBtn").addEventListener("click", () => copyTextSafe(targetUrl));
       document.getElementById("infoModal").classList.remove("hidden");
     }
@@ -2401,74 +1891,6 @@ a{color:inherit;text-decoration:none}
     });
 
     
-    function wireBugReportButton() {
-      const btn = document.getElementById("reportBugBtn");
-      if (!btn || btn.dataset.wired) return;
-      btn.dataset.wired = "1";
-      btn.addEventListener("click", () => {
-        const info = state.account ? getActiveGradeInfo(state.account) : null;
-        const device = document.documentElement.getAttribute("data-device") || "unknown";
-        const aiStatus = state.apiKey ? "API key saved" : "demo mode";
-        const bugEmail = (state.bugReportEmail || "mutafawwiq.support@gmail.com").trim();
-        const defaultReplyEmail = (state.account && state.account.email) || "";
-        const categories = [
-          "مشكلة في مفتاح Gemini API أو ربط الذكاء الاصطناعي",
-          "مشكلة في فتح الكتب (PDF)",
-          "مشكلة في روابط يوتيوب أو الأساتذة",
-          "بطء أو تعليق في الشاشة",
-          "خطأ في المرحلة أو المواد",
-          "غير ذلك"
-        ];
-        openModal("🛠️ مراسلة الأخطاء", `
-          <div class="space-y-2.5">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">بريدك الإلكتروني للرد عليك:</label>
-            <input id="bugReplyEmail" type="email" dir="ltr" value="${escapeHtml(defaultReplyEmail)}" placeholder="student@gmail.com"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">نوع المشكلة:</label>
-            <select id="bugCategorySelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
-              ${categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
-            </select>
-            <div id="bugApiTip" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 text-[11px] text-amber-900 dark:text-amber-200">
-              💡 نصيحة مفتاح الذكاء الاصطناعي: مفاتيح Gemini تبدأ بـ <code>AIza...</code> (وليس <code>AQ.</code>). افتح (Google AI Studio) وأنشئ مفتاح API جديداً ثم الصقه في الإعدادات.
-            </div>
-            <textarea id="bugReportText" rows="4" placeholder="اكتب تفاصيل المشكلة أو ملاحظتك (غير ذلك)..."
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs"></textarea>
-            <div class="flex flex-wrap gap-2 justify-end">
-              <button id="copyBugBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-xl text-xs">نسخ التقرير</button>
-              <a id="mailtoBugLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">إرسال عبر Gmail ↗</a>
-            </div>
-          </div>
-        `);
-        const syncMailto = () => {
-          const replyTo = (document.getElementById("bugReplyEmail")?.value || "").trim();
-          const cat = document.getElementById("bugCategorySelect")?.value || "غير ذلك";
-          const details = document.getElementById("bugReportText")?.value || "";
-          const tip = document.getElementById("bugApiTip");
-          if (tip) tip.classList.toggle("hidden", !cat.includes("API"));
-          const body = encodeURIComponent(`بريد الطالب للرد: ${replyTo || "غير مذكور"}\nالنوع: ${cat}\nالمرحلة: ${info ? info.label : "غير محددة"}\nالجهاز: ${device}\nAI: ${aiStatus}\n\nالتفاصيل:\n${details}`);
-          const subject = encodeURIComponent(`بلاغ خطأ (${cat}) — تطبيق متفوق`);
-          const link = document.getElementById("mailtoBugLink");
-          if (link) {
-            link.href = bugEmail
-              ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(bugEmail)}&su=${subject}&body=${body}`
-              : `mailto:mutafawwiq.support@gmail.com?subject=${subject}&body=${body}`;
-          }
-        };
-        syncMailto();
-        document.getElementById("bugCategorySelect")?.addEventListener("change", syncMailto);
-        document.getElementById("bugReplyEmail")?.addEventListener("input", syncMailto);
-        document.getElementById("bugReportText")?.addEventListener("input", syncMailto);
-        document.getElementById("copyBugBtn")?.addEventListener("click", async () => {
-          const replyTo = (document.getElementById("bugReplyEmail")?.value || "").trim();
-          const cat = document.getElementById("bugCategorySelect")?.value || "غير ذلك";
-          const details = document.getElementById("bugReportText")?.value || "";
-          const txt = `بريد الطالب للرد: ${replyTo || "غير مذكور"}\nالنوع: ${cat}\nالمرحلة: ${info ? info.label : "غير محددة"}\nالجهاز: ${device}\nAI: ${aiStatus}\n\nالتفاصيل:\n${details}`;
-          try { await navigator.clipboard.writeText(txt); showToast("تم نسخ تقرير الخطأ."); } catch (_) { showToast("حدّد النص وانسخه يدوياً."); }
-        });
-      });
-    }
-    setInterval(wireBugReportButton, 500);
-
     document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("infoModal").classList.add("hidden");
     });
@@ -2477,7 +1899,7 @@ a{color:inherit;text-decoration:none}
     });
 
     function renderDashboard(user) {
-      document.getElementById("birthYearInput").value = user.birthYear;
+      document.getElementById("birthYearInput").value = user.birthYear || 2012;
       document.getElementById("settingsAccountEmail").textContent = `${user.name} • ${user.email}`;
       const birthErrorMsg = document.getElementById("birthErrorMsg");
       birthErrorMsg.classList.add("hidden");
@@ -2595,7 +2017,7 @@ a{color:inherit;text-decoration:none}
       mainNav?.classList.remove("hidden");
       const badgeName = document.getElementById("userBadgeArea");
       if (badgeName) badgeName.textContent = state.account.name || "طالب العراق";
-      renderDashboard();
+      renderDashboard(state.account);
     }
 
     loadStorage();
@@ -2653,6 +2075,314 @@ a{color:inherit;text-decoration:none}
       });
     }
 
+  
+    function openBugReportModal() {
+      const info = state.account ? getActiveGradeInfo(state.account) : null;
+      const device = document.documentElement.getAttribute("data-device") || "unknown";
+      const aiStatus = state.apiKey ? "API key saved" : "demo mode";
+      const bugEmail = (state.bugReportEmail || "mutafawwiq.support@gmail.com").trim();
+      const defaultReplyEmail = (state.account && state.account.email) || "";
+      const categories = [
+        "مشكلة في مفتاح Gemini API أو ربط الذكاء الاصطناعي",
+        "مشكلة في فتح الكتب (PDF)",
+        "مشكلة في روابط يوتيوب أو الأساتذة",
+        "بطء أو تعليق في الشاشة",
+        "خطأ في المرحلة أو المواد",
+        "غير ذلك"
+      ];
+      openModal("🛠️ مراسلة الأخطاء", `
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">بريدك الإلكتروني للرد عليك:</label>
+          <input id="bugReplyEmail" type="email" dir="ltr" value="${escapeHtml(defaultReplyEmail)}" placeholder="student@gmail.com"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">نوع المشكلة:</label>
+          <select id="bugCategorySelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+            ${categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
+          </select>
+          <div id="bugApiTip" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 text-[11px] text-amber-900 dark:text-amber-200">
+            💡 نصيحة مفتاح الذكاء الاصطناعي: مفاتيح Gemini تبدأ بـ <code>AIza...</code> (وليس <code>AQ.</code>). افتح (Google AI Studio) وأنشئ مفتاح API جديداً ثم الصقه في الإعدادات.
+          </div>
+          <textarea id="bugReportText" rows="4" placeholder="اكتب تفاصيل المشكلة أو ملاحظتك (غير ذلك)..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs"></textarea>
+          <div class="flex flex-wrap gap-2 justify-end">
+            <button id="copyBugBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-xl text-xs">نسخ التقرير</button>
+            <a id="mailtoBugLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">إرسال عبر Gmail ↗</a>
+          </div>
+        </div>
+      `);
+      const syncMailto = () => {
+        const replyTo = (document.getElementById("bugReplyEmail")?.value || "").trim();
+        const cat = document.getElementById("bugCategorySelect")?.value || "غير ذلك";
+        const details = document.getElementById("bugReportText")?.value || "";
+        const tip = document.getElementById("bugApiTip");
+        if (tip) tip.classList.toggle("hidden", !cat.includes("API"));
+        const body = encodeURIComponent(`بريد الطالب للرد: ${replyTo || "غير مذكور"}\nالنوع: ${cat}\nالمرحلة: ${info ? info.label : "غير محددة"}\nالجهاز: ${device}\nAI: ${aiStatus}\n\nالتفاصيل:\n${details}`);
+        const subject = encodeURIComponent(`بلاغ خطأ (${cat}) — تطبيق متفوق`);
+        const link = document.getElementById("mailtoBugLink");
+        if (link) {
+          link.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(bugEmail)}&su=${subject}&body=${body}`;
+        }
+      };
+      syncMailto();
+      document.getElementById("bugCategorySelect")?.addEventListener("change", syncMailto);
+      document.getElementById("bugReplyEmail")?.addEventListener("input", syncMailto);
+      document.getElementById("bugReportText")?.addEventListener("input", syncMailto);
+      document.getElementById("copyBugBtn")?.addEventListener("click", async () => {
+        const replyTo = (document.getElementById("bugReplyEmail")?.value || "").trim();
+        const cat = document.getElementById("bugCategorySelect")?.value || "غير ذلك";
+        const details = document.getElementById("bugReportText")?.value || "";
+        const txt = `بريد الطالب للرد: ${replyTo || "غير مذكور"}\nالنوع: ${cat}\nالمرحلة: ${info ? info.label : "غير محددة"}\nالجهاز: ${device}\nAI: ${aiStatus}\n\nالتفاصيل:\n${details}`;
+        try { await navigator.clipboard.writeText(txt); showToast("تم نسخ تقرير الخطأ."); } catch (_) { showToast("حدّد النص وانسخه يدوياً."); }
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest("#reportBugBtn")) {
+        openBugReportModal();
+      }
+    });
+function switchAppTab(tabId) {
+      const validTabs = ["subjects", "notes", "tools", "ai", "settings"];
+      const target = validTabs.includes(tabId) ? tabId : "subjects";
+      state.activeTab = target;
+      validTabs.forEach((id) => {
+        const sec = document.getElementById("tab-" + id);
+        if (sec) {
+          const active = id === target;
+          sec.classList.toggle("hidden", !active);
+          sec.style.display = active ? (id === "ai" ? "flex" : "block") : "none";
+          if (id === "ai") {
+            sec.classList.toggle("flex-col", active);
+          }
+        }
+      });
+      document.querySelectorAll("#mainNav .nav-tab-btn").forEach((btn) => {
+        const isAct = btn.dataset.tab === target;
+        btn.classList.toggle("bg-white/20", isAct);
+        btn.classList.toggle("text-white", isAct);
+        btn.classList.toggle("border-white", isAct);
+        btn.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+      if (target === "notes" && typeof renderNotes === "function") {
+        try { renderNotes(); } catch (_) {}
+      }
+      if (target === "ai") {
+        try {
+          const info = state.account ? getActiveGradeInfo(state.account) : null;
+          const lbl = info ? info.label : "المرحلة الثانوية";
+          if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
+            const studentName = (state.account && state.account.name) || "طالب العراق";
+            state.aiMessages = [{
+              role: "ai",
+              text: `مرحباً بك يا ${studentName}! أنا مساعدك الذكي المخصص لمرحلة **${lbl}**. اسألني عن أي درس أو أرفق صورة كتاب/ملزمة.`
+            }];
+          }
+          if (typeof renderAiSection === "function") renderAiSection(lbl);
+          if (typeof renderAiChat === "function") renderAiChat();
+        } catch (_) {}
+      }
+    }
+    document.getElementById("mainNav")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-tab-btn");
+      if (!btn || !btn.dataset.tab) return;
+      e.preventDefault();
+      switchAppTab(btn.dataset.tab);
+    });
+
+  
+    // Direct resilient Settings handlers (theme, API key, test, switch, logout, delete)
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      if (btn.dataset.wiredTheme) return;
+      btn.dataset.wiredTheme = "1";
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme || "auto";
+        saveStorage();
+        applyTheme();
+        showToast("تم تحديث مظهر التطبيق.");
+      });
+    });
+
+    document.getElementById("settingsSwitchAccountBtn")?.addEventListener("click", () => {
+      state.account = null;
+      state.unlocked = false;
+      saveStorage();
+      renderApp();
+      showToast("تم فتح شاشة إنشاء/تبديل الحساب.");
+    });
+
+    document.getElementById("settingsLogoutBtn")?.addEventListener("click", () => {
+      notifyAccountEmail("تم تسجيل الخروج من الحساب");
+      state.unlocked = false;
+      state.account = null;
+      saveStorage();
+      renderApp();
+    });
+
+    document.getElementById("settingsDeleteAccountBtn")?.addEventListener("click", () => {
+      state.account = null;
+      state.notes = [];
+      state.aiMessages = [];
+      state.unlocked = false;
+      saveStorage();
+      renderApp();
+      showToast("تم حذف الحساب والبيانات المحلية.");
+    });
+
+    const apiFormEl = document.getElementById("apiKeyForm");
+    if (apiFormEl && !apiFormEl.dataset.wiredApi) {
+      apiFormEl.dataset.wiredApi = "1";
+      apiFormEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const val = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
+        state.apiKey = val;
+        saveStorage();
+        updateAiBadge();
+        const resEl = document.getElementById("apiKeyTestResult");
+        if (!val) {
+          if (resEl) { resEl.classList.add("hidden"); resEl.textContent = ""; }
+          showToast("تم مسح المفتاح.");
+          return;
+        }
+        showToast("تم حفظ المفتاح محلياً، جاري فحص الاتصال...");
+        if (typeof testGeminiConnection === "function") {
+          const test = await testGeminiConnection(val);
+          if (resEl) {
+            resEl.textContent = test.message;
+            resEl.className = `text-xs mt-1.5 font-semibold ${test.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`;
+            resEl.classList.remove("hidden");
+          }
+        }
+      });
+    }
+
+  
+    const byBtn = document.getElementById("saveBirthYearBtn");
+    const saveBy = () => {
+      if (!state.account) return;
+      const yr = parseInt(document.getElementById("birthYearInput")?.value || "", 10);
+      if (!yr) return;
+      state.account.birthYear = yr;
+      state.account.gradeOverride = "auto";
+      saveStorage();
+      renderApp();
+      showToast("تم تحديث المواليد وتحديث الصف تلقائياً.");
+    };
+    if (byBtn && !byBtn.dataset.wiredBy) {
+      byBtn.dataset.wiredBy = "1";
+      byBtn.addEventListener("click", saveBy);
+    }
+    const sgSel = document.getElementById("settingsGradeSelect");
+    if (sgSel && !sgSel.dataset.wiredSg) {
+      sgSel.dataset.wiredSg = "1";
+      sgSel.addEventListener("change", () => {
+        if (!state.account) return;
+        state.account.gradeOverride = sgSel.value || "auto";
+        saveStorage();
+        renderApp();
+        showToast("تم تحديث الصف الدراسي.");
+      });
+    }
+
+  
+    document.addEventListener("click", (e) => {
+      const bBtn = e.target.closest("[data-branch]");
+      if (!bBtn || !state.account) return;
+      const br = bBtn.dataset.branch;
+      if (br !== "علمي" && br !== "أدبي") return;
+      state.account.branch = br;
+      saveStorage();
+      renderApp();
+      showToast(`تم التحويل إلى الفرع ${br}.`);
+    });
+
   </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      createUserWithEmailAndPassword,
+      sendEmailVerification
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    try {
+      const cfg = window.FIREBASE_CONFIG || (typeof FIREBASE_CONFIG !== "undefined" ? FIREBASE_CONFIG : null);
+      if (cfg && cfg.apiKey) {
+        const fbApp = initializeApp(cfg);
+        const auth = getAuth(fbApp);
+        const provider = new GoogleAuthProvider();
+        window.mutafawwiqFirebase = {
+          app: fbApp,
+          auth,
+          provider,
+          signInGoogle: async () => {
+            try {
+              return await signInWithPopup(auth, provider);
+            } catch (err) {
+              if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+                return await signInWithRedirect(auth, provider);
+              }
+              throw err;
+            }
+          },
+          registerEmailAndVerify: async (email, password) => {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            if (cred && cred.user) {
+              await sendEmailVerification(cred.user);
+            }
+            return cred;
+          }
+        };
+      }
+    } catch (_) {}
+  
+    document.getElementById("firebaseGoogleSignInBtn")?.addEventListener("click", async () => {
+      const fb = window.mutafawwiqFirebase;
+      if (!fb || !fb.signInGoogle) {
+        showToast("Firebase Auth جاهز — ارفع الموقع على رابط HTTPS وأضف النطاق في Authorized domains.");
+        return;
+      }
+      try {
+        const cred = await fb.signInGoogle();
+        const u = cred && cred.user ? cred.user : null;
+        const nameVal = (document.getElementById("regName")?.value || "").trim() || (u && u.displayName) || "طالب العراق";
+        const emailVal = (u && u.email) || (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
+        const birthVal = parseInt(document.getElementById("regBirthYear")?.value || "2012", 10);
+        const gradeVal = document.getElementById("regGradeSelect")?.value || "auto";
+        state.account = { name: nameVal, email: emailVal, birthYear: birthVal, gradeOverride: gradeVal, pin: "0000", branch: "علمي" };
+        state.unlocked = true;
+        saveStorage();
+        renderApp();
+        showToast(`مرحباً بك يا ${nameVal}!`);
+      } catch (err) {
+        showToast("تعذّر دخول Google: " + (err && err.message ? err.message : "تأكد من تفعيل Google في Firebase."));
+      }
+    });
+
+  
+    function renderAiSection(gradeLabel) {
+      const chips = document.getElementById("aiQuickChips");
+      const prompts = [
+        "اشرح لي أول فصل مع مثال من الكتاب المنهجي",
+        "لخّص أهم القواعد أو التعاريف في المنهج",
+        "اعطني سؤالاً تدريبياً من الكتاب مع خطوات الحل"
+      ];
+      if (chips) {
+        chips.innerHTML = prompts.map((p) => `<button type="button" class="ai-chip-btn text-xs bg-emerald-50 dark:bg-emerald-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full transition" data-prompt="${escapeHtml(p)}">✨ ${escapeHtml(p)}</button>`).join("");
+      }
+      if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
+        const studentName = (state.account && state.account.name) || "طالب العراق";
+        state.aiMessages = [{
+          role: "ai",
+          text: `مرحباً بك يا ${studentName}! أنا مساعدك الذكي المخصص لمرحلة **${gradeLabel}**. اسألني عن أي درس أو أرفق صورة كتاب/ملزمة.`
+        }];
+      }
+      updateAiBadge();
+      renderAiChat();
+    }
+
+  </script>
+
 </body>
 </html>
