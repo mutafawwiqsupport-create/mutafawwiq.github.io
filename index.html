@@ -1668,7 +1668,7 @@ a{color:inherit;text-decoration:none}
             state.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
             state.scores = parsed.scores || {};
             state.schedule = parsed.schedule || state.schedule;
-            state.apiKey = parsed.apiKey || "";
+            state.apiKey = parsed.apiKey || (function(){ try { return localStorage.getItem(STORAGE_KEY + "_api_key") || ""; } catch(_) { return ""; } })();
             state.completedPomodoros = parsed.completedPomodoros || 0;
             state.welcomedOnce = Boolean(parsed.welcomedOnce);
             state.watchedPlaylists = parsed.watchedPlaylists || {};
@@ -2305,17 +2305,24 @@ function switchAppTab(tabId) {
       apiFormEl.dataset.wiredApi = "1";
       apiFormEl.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const val = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
+        e.stopPropagation();
+        const inp = document.getElementById("geminiApiKeyInput");
+        const val = (inp ? inp.value : "").trim();
         state.apiKey = val;
+        try { localStorage.setItem(STORAGE_KEY + "_api_key", val); } catch (_) {}
         saveStorage();
-        updateAiBadge();
+        if (typeof updateAiBadge === "function") updateAiBadge();
         const resEl = document.getElementById("apiKeyTestResult");
         if (!val) {
           if (resEl) { resEl.classList.add("hidden"); resEl.textContent = ""; }
           showToast("تم مسح المفتاح.");
           return;
         }
-        showToast("تم حفظ المفتاح محلياً، جاري فحص الاتصال...");
+        if (resEl) {
+          resEl.textContent = "تم حفظ المفتاح محلياً • جاري فحص الاتصال...";
+          resEl.className = "text-xs mt-1.5 font-semibold text-emerald-700 dark:text-emerald-300";
+          resEl.classList.remove("hidden");
+        }
         if (typeof testGeminiConnection === "function") {
           const test = await testGeminiConnection(val);
           if (resEl) {
