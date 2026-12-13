@@ -329,19 +329,22 @@ a{color:inherit;text-decoration:none}
       #mainNav { position: relative; z-index: 40; }
 
     
-      html[data-device="phone"] #toastBanner { top: 3.5rem !important; }
+      
       html[data-device="phone"] #aiChatBox { min-height: 220px !important; }
 
     
       html[data-device="ipad"] #aiSendBtn,
-      html[data-device="tablet"] #aiSendBtn {
+      html[data-device="tablet"] #aiSendBtn,
+      html[data-device="desktop"] #aiSendBtn {
         width: auto !important;
-        min-width: 5.5rem !important;
-        padding: 0.55rem 1.25rem !important;
+        min-width: 4.25rem !important;
+        padding: 0.45rem 0.9rem !important;
+        font-size: 0.8rem !important;
         flex: 0 0 auto !important;
       }
       html[data-device="ipad"] #aiQuestionInput,
-      html[data-device="tablet"] #aiQuestionInput {
+      html[data-device="tablet"] #aiQuestionInput,
+      html[data-device="desktop"] #aiQuestionInput {
         flex: 1 1 auto !important;
         width: auto !important;
       }
@@ -387,7 +390,7 @@ a{color:inherit;text-decoration:none}
           🛠️ أدواتي
         </button>
         <button type="button" data-tab="ai" class="nav-tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition">
-          <svg class="w-4 h-4 inline-block -mt-0.5 text-emerald-200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg> المساعد الذكي
+          <svg class="w-3.5 h-3.5 inline-block -mt-0.5 text-emerald-200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg> المساعد الذكي
         </button>
         <button type="button" data-tab="settings" class="nav-tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition">
           ⚙️ الإعدادات
@@ -657,7 +660,7 @@ a{color:inherit;text-decoration:none}
             </button>
             <input id="aiQuestionInput" type="text" placeholder="اكتب سؤالك أو أرفق صورة مادة/ملزمة..."
               class="flex-1 bg-transparent px-2 py-2 text-sm text-slate-900 dark:text-white focus:outline-none" />
-            <button id="aiSendBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition shrink-0 w-full sm:w-auto flex items-center justify-center">
+            <button id="aiSendBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition shrink-0 w-full sm:w-auto flex items-center justify-center">
               إرسال
             </button>
           </form>
