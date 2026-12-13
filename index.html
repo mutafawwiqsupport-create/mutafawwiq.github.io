@@ -2747,29 +2747,62 @@ a{color:inherit;text-decoration:none}
       }
     });
 
-    document.addEventListener("click", (e) => {
-      const calcBtn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (!calcBtn || !calcBtn.textContent || !calcBtn.textContent.includes("احسب الإعفاء")) return;
+    function normalizeDigits(val) {
+      const ar = "٠١٢٣٤٥٦٧٨٩";
+      return String(val ?? "").replace(/[٠-٩]/g, (d) => String(ar.indexOf(d)));
+    }
+
+    function calculateExemption() {
       const inputs = Array.from(document.querySelectorAll("[data-score-subj]"));
-      const nums = inputs.map((el) => parseFloat(el.value)).filter((n) => !Number.isNaN(n));
-      if (nums.length === 0) {
+      const entries = inputs
+        .map((el) => ({ subj: el.dataset.scoreSubj || "", val: parseFloat(normalizeDigits(el.value)) }))
+        .filter((x) => !Number.isNaN(x.val));
+      if (entries.length === 0) {
         showToast("أدخل درجة واحدة على الأقل لحساب الإعفاء.");
         return;
       }
+      const nums = entries.map((x) => x.val);
       const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
       const minScore = Math.min(...nums);
       const generalExempt = avg >= 85 && minScore >= 75;
-      const individualCount = nums.filter((n) => n >= 90).length;
-      const msg = `المعدل: ${avg.toFixed(1)} • ${generalExempt ? "مؤهل للإعفاء العام ✅" : "غير مؤهل للإعفاء العام"} • مواد الإعفاء الفردي (90+): ${individualCount}`;
+      const individualSubs = entries.filter((x) => x.val >= 90).map((x) => x.subj);
+      const lowSubs = entries.filter((x) => x.val < 75).map((x) => x.subj);
+
+      let reason = "";
+      if (!generalExempt) {
+        if (lowSubs.length > 0) {
+          reason = ` (يوجد درجات أقل من 75 في: ${lowSubs.join("، ")})`;
+        } else if (avg < 85) {
+          reason = " (المعدل أقل من 85)";
+        }
+      }
+
+      const indText = individualSubs.length > 0
+        ? `مواد الإعفاء الفردي (90+): ${individualSubs.length} (${individualSubs.join("، ")})`
+        : "مواد الإعفاء الفردي (90+): لا توجد";
+
+      const msg = `المعدل: ${avg.toFixed(1)} • ${generalExempt ? "مؤهل للإعفاء العام ✅" : "غير مؤهل للإعفاء العام ❌" + reason} • ${indText}`;
+
       let resBox = document.getElementById("exemptionResultBox");
       if (!resBox) {
         resBox = document.createElement("div");
         resBox.id = "exemptionResultBox";
-        resBox.className = "mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200";
         document.getElementById("scoresGrid")?.parentElement?.appendChild(resBox);
       }
+      resBox.className = generalExempt
+        ? "mt-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200"
+        : "mt-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200";
+      resBox.classList.remove("hidden");
       resBox.textContent = msg;
       showToast("تم حساب الإعفاء.");
+    }
+
+    document.addEventListener("click", (e) => {
+      const calcBtn = e.target && e.target.closest ? e.target.closest("#calcExemptionBtn, button") : null;
+      if (!calcBtn) return;
+      if (calcBtn.id === "calcExemptionBtn" || (calcBtn.textContent && calcBtn.textContent.includes("احسب الإعفاء"))) {
+        calculateExemption();
+      }
     });
 
     // --- AI Chat, Image Upload (compressed) & Voice ---
