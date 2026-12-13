@@ -351,7 +351,7 @@ a{color:inherit;text-decoration:none}
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
   <!-- Toast Banner -->
-  <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] rounded-xl bg-slate-900 dark:bg-emerald-700 text-white px-4 py-3 text-sm shadow-lg flex items-center justify-between gap-3">
+  <div id="toastBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] rounded-xl bg-slate-900 dark:bg-emerald-700 text-white px-4 py-3 text-sm shadow-lg flex items-center justify-between gap-3">
     <span id="toastText"></span>
     <button id="closeToastBtn" type="button" class="text-slate-300 hover:text-white text-lg leading-none">&times;</button>
   </div>
@@ -387,7 +387,7 @@ a{color:inherit;text-decoration:none}
           🛠️ أدواتي
         </button>
         <button type="button" data-tab="ai" class="nav-tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition">
-          🤖 المساعد الذكي
+          <svg class="w-4 h-4 inline-block -mt-0.5 text-emerald-200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg> المساعد الذكي
         </button>
         <button type="button" data-tab="settings" class="nav-tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition">
           ⚙️ الإعدادات
@@ -450,7 +450,14 @@ a{color:inherit;text-decoration:none}
             <option value="12">السادس الإعدادي</option>
           </select>
         </div>
-        <div>
+        <div class="sm:col-span-2">
+          <label for="regSchoolType" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">نوع المدرسة</label>
+          <select id="regSchoolType" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="عادي">مدرسة عادية (المنهج العربي)</option>
+            <option value="متميزين">مدارس المتميزين (المواد العلمية بالإنكليزية + الفرنسية)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
           <label for="regDeviceSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">نوع الجهاز (لتنسيق الواجهة)</label>
           <select id="regDeviceSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="auto">تلقائي</option>
@@ -461,9 +468,11 @@ a{color:inherit;text-decoration:none}
         </div>
           
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
-          حفظ الحساب والبدء
-        </button>
+        <div class="pt-3">
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
+            حفظ الحساب والبدء
+          </button>
+        </div>
       </form>
       
     </section>
@@ -540,24 +549,42 @@ a{color:inherit;text-decoration:none}
 
       <!-- TAB 3: STUDY TOOLS (Exemption Calc + Weekly Schedule + Focus Timer) -->
       <section id="tab-tools" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3"><label for="pomodoroSubjectSelect" class="text-xs font-bold text-slate-700 dark:text-slate-200">مادة المراجعة الحالية:</label><select id="pomodoroSubjectSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs"></select></div>
+        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3">
+          <label for="pomodoroSubjectSelect" class="text-xs font-bold text-slate-700 dark:text-slate-200">مادة المراجعة الحالية:</label>
+          <select id="pomodoroSubjectSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs"></select>
+        </div>
 
-        <!-- Tool 1: Focus Timer (Pomodoro) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">⏱️ مؤقت التركيز للدراسة</h2>
-            <p id="timerModeLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">جلسة دراسة (25 دقيقة) • الجلسات المكتملة: <span id="completedSessionsCount" class="font-bold text-emerald-600">0</span></p>
+        <!-- Tool 1: Focus Timer (Pomodoro with custom duration) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">⏱️ مؤقت التركيز للدراسة</h2>
+              <p id="timerModeLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">جلسة دراسة (<span id="timerDurationLabel">25</span> دقيقة) • الجلسات المكتملة: <span id="completedSessionsCount" class="font-bold text-emerald-600">0</span></p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">25:00</span>
+              <div class="flex gap-1.5">
+                <button id="timerToggleBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">ابدأ</button>
+                <button id="timerResetBtn" type="button" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 py-2.5 rounded-xl transition">إعادة</button>
+              </div>
+            </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">25:00</span>
-            <div class="flex gap-1.5">
-              <button id="timerToggleBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">ابدأ</button>
-              <button id="timerResetBtn" type="button" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 py-2.5 rounded-xl transition">إعادة</button>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">اختر الوقت:</span>
+            <button type="button" data-timer-min="15" class="timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 transition">15 د</button>
+            <button type="button" data-timer-min="25" class="timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">25 د</button>
+            <button type="button" data-timer-min="30" class="timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 transition">30 د</button>
+            <button type="button" data-timer-min="45" class="timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 transition">45 د</button>
+            <button type="button" data-timer-min="60" class="timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 transition">60 د</button>
+            <div class="flex items-center gap-1.5 mr-auto">
+              <input id="timerCustomMinutes" type="number" min="1" max="180" value="25" class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-center font-bold" />
+              <span class="text-xs text-slate-500 dark:text-slate-400">دقيقة</span>
+              <button id="applyTimerMinutesBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-900 transition">تطبيق</button>
             </div>
           </div>
         </div>
 
-        <!-- Tool 2: Iraqi Exemption Calculator -->
+        <!-- Tool 2: Iraqi Exemption Calculator (single clean grid) -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -567,52 +594,27 @@ a{color:inherit;text-decoration:none}
             <button id="calcExemptionBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
               احسب الإعفاء
             </button>
-          
-            <div id="scoresGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3"></div></div>
-          <div id="exemptionInputsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+          <div id="scoresGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           <div id="exemptionResultBox" class="hidden rounded-xl p-4 text-sm font-semibold"></div>
-        
-            <div  class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3">
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">الرياضيات</span><input type="number" min="0" max="100" data-score-subj="الرياضيات" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">اللغة العربية</span><input type="number" min="0" max="100" data-score-subj="اللغة العربية" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">اللغة الإنكليزية</span><input type="number" min="0" max="100" data-score-subj="اللغة الإنكليزية" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">الفيزياء</span><input type="number" min="0" max="100" data-score-subj="الفيزياء" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">الكيمياء</span><input type="number" min="0" max="100" data-score-subj="الكيمياء" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-              <label class="block text-xs"><span class="block text-slate-600 dark:text-slate-300 mb-1">الأحياء</span><input type="number" min="0" max="100" data-score-subj="الأحياء" placeholder="0-100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" /></label>
-            </div>
-          </div>
+        </div>
 
-        <!-- Tool 3: Weekly Schedule -->
+        <!-- Tool 3: Weekly Schedule (single clean grid) -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">📅 جدول الحصص الأسبوعي</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">اكتب دروس كل يوم (مفصولة بفاصلة مثلاً: رياضيات، فيزياء، عربي)</p>
-            </div>
-            
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">📅 جدول الحصص الأسبوعي</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اكتب دروس كل يوم (مفصولة بفاصلة مثلاً: رياضيات، فيزياء، عربي)</p>
           </div>
-
-          <div id="aiQuickChips" class="flex flex-wrap gap-2 mb-2"></div>
-          <div id="scheduleGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
-          <p id="micStatusText" class="hidden text-xs text-rose-600 dark:text-rose-400 font-semibold"></p>
-        
-            <div  class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
-              <label class="block text-xs"><span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">الأحد</span><input type="text" data-sched-day="الأحد" placeholder="رياضيات، فيزياء، عربي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" /></label>
-              <label class="block text-xs"><span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">الإثنين</span><input type="text" data-sched-day="الإثنين" placeholder="كيمياء، أحياء، إنكليزي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" /></label>
-              <label class="block text-xs"><span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">الثلاثاء</span><input type="text" data-sched-day="الثلاثاء" placeholder="إسلامية، اجتماعيات، عربي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" /></label>
-              <label class="block text-xs"><span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">الأربعاء</span><input type="text" data-sched-day="الأربعاء" placeholder="رياضيات، حاسوب، إنكليزي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" /></label>
-              <label class="block text-xs"><span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">الخميس</span><input type="text" data-sched-day="الخميس" placeholder="فيزياء، كيمياء، مراجعة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" /></label>
-            </div>
-          </div>
+          <div id="scheduleGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
       </section>
 
-      
       <!-- TAB 4: AI ASSISTANT -->
       <section id="tab-ai" class="hidden flex-col gap-3 min-h-[76vh]">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex-1 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">🤖 المساعد الذكي المخصص لمرحلتك</h2>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white"><span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white shadow-xs ml-1.5 align-middle"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg></span>المساعد الذكي المخصص لمرحلتك</h2>
               <p id="micStatusText" class="text-xs text-slate-500 dark:text-slate-400">اسأل عن المنهج العراقي أو أرفق صورة كتاب/ملزمة</p>
             </div>
             <span id="aiModeBadge" class="text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 px-2.5 py-1 rounded-full font-semibold">
@@ -666,7 +668,7 @@ a{color:inherit;text-decoration:none}
       <section id="tab-settings" class="hidden space-y-5">
         <!-- 1. Birth Year & Stage -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">🎂 المواليد والمرحلة الدراسية</h2>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">🎓 المواليد والمرحلة الدراسية</h2>
           <div class="flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[160px]">
               <label for="birthYearInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">سنة الميلاد</label>
@@ -700,14 +702,13 @@ a{color:inherit;text-decoration:none}
             </select>
           </div>
           <div class="pt-2 flex flex-wrap items-center gap-2">
-            <label for="settingsDeviceSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-400">توافق الجهاز:</label>
-            <select id="settingsDeviceSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
-              <option value="auto">تلقائي</option>
-              <option value="phone">هاتف (آيفون / أندرويد)</option>
-              <option value="tablet">جهاز لوحي (أندرويد)</option>
-              <option value="ipad">آيباد (Apple)</option>
+            <label for="settingsSchoolType" class="text-xs font-semibold text-slate-600 dark:text-slate-400">نوع المدرسة:</label>
+            <select id="settingsSchoolType" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+              <option value="عادي">مدرسة عادية</option>
+              <option value="متميزين">مدارس المتميزين</option>
             </select>
           </div>
+
         </div>
 
         <!-- 2. Theme Mode -->
@@ -740,6 +741,15 @@ a{color:inherit;text-decoration:none}
                 <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> عنابي هادئ
               </button>
             </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+            <label for="settingsDeviceSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-400">توافق الجهاز:</label>
+            <select id="settingsDeviceSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs">
+              <option value="auto">تلقائي</option>
+              <option value="phone">هاتف (آيفون / أندرويد)</option>
+              <option value="tablet">جهاز لوحي (أندرويد)</option>
+              <option value="ipad">آيباد (Apple)</option>
+            </select>
           </div>
         </div>
 
@@ -1628,7 +1638,13 @@ a{color:inherit;text-decoration:none}
       "التاريخ": "📜",
       "الجغرافية": "🗺️",
       "الاقتصاد": "📊",
-      "علم الاجتماع / الفلسفة": "🧠"
+      "علم الاجتماع / الفلسفة": "🧠",
+      "اللغة الفرنسية (French)": "🇫🇷",
+      "Mathematics (الرياضيات)": "📐",
+      "Physics (الفيزياء)": "⚡",
+      "Chemistry (الكيمياء)": "🧪",
+      "Biology (الأحياء)": "🧬",
+      "Computer (الحاسوب)": "💻"
     };
 
     const WEEK_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
@@ -1769,16 +1785,61 @@ a{color:inherit;text-decoration:none}
       showToast(`إشعار بريد (${email}): ${eventLabel}`);
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       document.getElementById("toastText").textContent = msg;
-      document.getElementById("toastBanner").classList.remove("hidden");
+      const tb = document.getElementById("toastBanner");
+      tb.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => tb.classList.add("hidden"), 4500);
     }
 
     document.getElementById("closeToastBtn").addEventListener("click", () => {
       document.getElementById("toastBanner").classList.add("hidden");
     });
 
-    function getSubjectsForGrade(gradeId, branch) {
+    const MUTAMAYIZEEN_ARABIC_MAP = {
+      "Mathematics (الرياضيات)": "الرياضيات",
+      "Physics (الفيزياء)": "الفيزياء",
+      "Chemistry (الكيمياء)": "الكيمياء",
+      "Biology (الأحياء)": "الأحياء",
+      "Computer (الحاسوب)": "الحاسوب"
+    };
+
+    function getSubjectsForGrade(gradeId, branch, schoolType) {
+      const isMut = schoolType === "متميزين";
+      if (isMut) {
+        if (gradeId <= 9) {
+          const list = [
+            "التربية الإسلامية",
+            "اللغة العربية",
+            "اللغة الإنكليزية",
+            "اللغة الفرنسية (French)",
+            "Mathematics (الرياضيات)",
+            "Physics (الفيزياء)",
+            "Chemistry (الكيمياء)",
+            "Biology (الأحياء)",
+            "الاجتماعيات",
+            "Computer (الحاسوب)"
+          ];
+          if (gradeId === 7 || gradeId === 8) list.push("التربية الأخلاقية");
+          return list;
+        }
+        const mutPrep = [
+          "التربية الإسلامية",
+          "اللغة العربية",
+          "اللغة الإنكليزية",
+          "اللغة الفرنسية (French)",
+          "Mathematics (الرياضيات)",
+          "Physics (الفيزياء)",
+          "Chemistry (الكيمياء)",
+          "Biology (الأحياء)"
+        ];
+        if (gradeId === 10 || gradeId === 11) mutPrep.push("Computer (الحاسوب)");
+        if (gradeId === 10) mutPrep.push("جرائم حزب البعث البائد");
+        return mutPrep;
+      }
+
       if (gradeId <= 9) {
         const list = ["التربية الإسلامية", "اللغة العربية", "اللغة الإنكليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء", "الاجتماعيات", "الحاسوب"];
         if (gradeId === 7 || gradeId === 8) list.push("التربية الأخلاقية");
@@ -1789,7 +1850,8 @@ a{color:inherit;text-decoration:none}
         if (gradeId === 10) list.push("جرائم حزب البعث البائد");
         return list;
       }
-      const sciList = ["التربية الإسلامية", "اللغة العربية", "اللغة الإنكليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء", "الحاسوب"];
+      const sciList = ["التربية الإسلامية", "اللغة العربية", "اللغة الإنكليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء"];
+      if (gradeId === 10 || gradeId === 11) sciList.push("الحاسوب");
       if (gradeId === 10) sciList.push("جرائم حزب البعث البائد");
       return sciList;
     }
@@ -1799,9 +1861,13 @@ a{color:inherit;text-decoration:none}
       const approxGrade = overrideNum || (user.birthYear ? (CURRENT_YEAR - user.birthYear - 5) : 7);
       const gradeObj = SECONDARY_GRADES.find((g) => g.id === approxGrade) || null;
       if (!gradeObj) return null;
+      const schoolType = user.schoolType === "متميزين" ? "متميزين" : "عادي";
       const isPrep = gradeObj.id >= 10;
-      const label = isPrep ? `${gradeObj.name} (${user.branch})` : gradeObj.name;
-      return { gradeObj, isPrep, label };
+      const effectiveBranch = schoolType === "متميزين" ? "علمي" : (user.branch || "علمي");
+      const label = isPrep
+        ? `${gradeObj.name} (${effectiveBranch}${schoolType === "متميزين" ? " — متميزين" : ""})`
+        : `${gradeObj.name}${schoolType === "متميزين" ? " — متميزين" : ""}`;
+      return { gradeObj, isPrep, label, schoolType, effectiveBranch };
     }
 
     // Auth Handlers (Direct profile entry without simulated Google OAuth or PIN lock)
@@ -1827,6 +1893,7 @@ a{color:inherit;text-decoration:none}
         gradeOverride: gradeVal,
         deviceMode: (state.deviceMode = document.getElementById("regDeviceSelect")?.value || "auto"),
         pin: "0000",
+        schoolType: document.getElementById("regSchoolType")?.value || "عادي",
         branch: "علمي"
       };
       state.unlocked = true;
@@ -1922,8 +1989,11 @@ a{color:inherit;text-decoration:none}
 
     function openYoutubeModal(subjectName, gradeObj, gradeLabel) {
       document.getElementById("modalTitle").textContent = `▶️ شروحات يوتيوب: ${subjectName} (${gradeLabel})`;
-      const teachers = VERIFIED_TEACHERS[`${gradeObj.id}-${subjectName}`] || [];
-      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(subjectName + " " + gradeObj.name + " العراق")}`;
+      const baseSubj = MUTAMAYIZEEN_ARABIC_MAP[subjectName] || subjectName;
+      const isMut = state.account && state.account.schoolType === "متميزين";
+      const teachers = VERIFIED_TEACHERS[`${gradeObj.id}-${baseSubj}`] || [];
+      const qTerm = isMut ? `${subjectName.replace(/\s*\([^)]*\)/g, "")} ${gradeObj.name} متميزين العراق` : `${subjectName} ${gradeObj.name} العراق`;
+      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(qTerm)}`;
 
       let html = "";
       if (teachers.length > 0) {
@@ -1957,8 +2027,10 @@ a{color:inherit;text-decoration:none}
       const info = getActiveGradeInfo(state.account);
       if (!info) return;
       if (btn.dataset.action === "pdf") {
-        const pdfEntry = DIRECT_PDF_LINKS[`${info.gradeObj.id}-${btn.dataset.subject}`];
-        const pdfUrl = (pdfEntry && pdfEntry.url) ? pdfEntry.url : `https://talabiraq.com/?s=${encodeURIComponent(btn.dataset.subject + " " + info.gradeObj.name)}`;
+        const baseSubj = MUTAMAYIZEEN_ARABIC_MAP[btn.dataset.subject] || btn.dataset.subject;
+        const isMut = info.schoolType === "متميزين";
+        const pdfEntry = !isMut ? DIRECT_PDF_LINKS[`${info.gradeObj.id}-${baseSubj}`] : null;
+        const pdfUrl = (pdfEntry && pdfEntry.url) ? pdfEntry.url : `https://talabiraq.com/?s=${encodeURIComponent(baseSubj + " " + info.gradeObj.name + (isMut ? " متميزين" : ""))}`;
         openPdfModal(btn.dataset.subject, info.label, pdfUrl);
       } else {
         openYoutubeModal(btn.dataset.subject, info.gradeObj, info.label);
@@ -1977,6 +2049,8 @@ a{color:inherit;text-decoration:none}
       document.getElementById("birthYearInput").value = user.birthYear || 2012;
       const sgSync = document.getElementById("settingsGradeSelect");
       if (sgSync) sgSync.value = user.gradeOverride || "auto";
+      const stSync = document.getElementById("settingsSchoolType");
+      if (stSync) stSync.value = user.schoolType === "متميزين" ? "متميزين" : "عادي";
       document.getElementById("settingsAccountEmail").textContent = `${user.name} • ${user.email}`;
       const birthErrorMsg = document.getElementById("birthErrorMsg");
       birthErrorMsg.classList.add("hidden");
@@ -1997,7 +2071,7 @@ a{color:inherit;text-decoration:none}
         return;
       }
 
-      const { gradeObj, isPrep, label } = info;
+      const { gradeObj, isPrep, label, schoolType, effectiveBranch } = info;
       document.getElementById("subjectsHeading").textContent = `موادك الدراسية — ${label}`;
       document.getElementById("settingsStagePreview").textContent = `المرحلة المحددة حالياً: ${label} (مواليد ${user.birthYear})`;
 
@@ -2009,7 +2083,7 @@ a{color:inherit;text-decoration:none}
         ministerialCard.classList.add("hidden");
       }
 
-      if (isPrep) {
+      if (isPrep && schoolType !== "متميزين") {
         branchToggleContainer.classList.remove("hidden");
         document.querySelectorAll(".branch-btn").forEach((btn) => {
           const active = btn.dataset.branch === user.branch;
@@ -2021,7 +2095,7 @@ a{color:inherit;text-decoration:none}
         branchToggleContainer.classList.add("hidden");
       }
 
-      const subjects = getSubjectsForGrade(gradeObj.id, user.branch);
+      const subjects = getSubjectsForGrade(gradeObj.id, effectiveBranch, schoolType);
       document.getElementById("subjectCountBadge").textContent = `${subjects.length} مواد`;
 
       const noteSelect = document.getElementById("noteSubjectSelect");
@@ -2031,7 +2105,8 @@ a{color:inherit;text-decoration:none}
 
       document.getElementById("subjectsGrid").innerHTML = subjects.map((subj) => {
         const icon = SUBJECT_ICONS[subj] || "📘";
-        const tCount = (VERIFIED_TEACHERS[`${gradeObj.id}-${subj}`] || []).length;
+        const baseSubj = MUTAMAYIZEEN_ARABIC_MAP[subj] || subj;
+        const tCount = (VERIFIED_TEACHERS[`${gradeObj.id}-${baseSubj}`] || []).length;
         const badge = tCount > 0 ? `<span class="text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded-full">${tCount} ${tCount === 1 ? "أستاذ" : "أساتذة"}</span>` : "";
         return `
           <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
@@ -2176,15 +2251,7 @@ a{color:inherit;text-decoration:none}
     }
 
     function renderAiSection(gradeLabel) {
-      const chips = document.getElementById("aiQuickChips");
-      const prompts = [
-        "اشرح لي أول فصل مع مثال من الكتاب المنهجي",
-        "لخّص أهم القواعد أو التعاريف في المنهج",
-        "اعطني سؤالاً تدريبياً من الكتاب مع خطوات الحل"
-      ];
-      if (chips) {
-        chips.innerHTML = prompts.map((p) => `<button type="button" class="ai-chip-btn text-xs bg-emerald-50 dark:bg-emerald-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full transition" data-prompt="${escapeHtml(p)}">✨ ${escapeHtml(p)}</button>`).join("");
-      }
+
       if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
         const studentName = (state.account && state.account.name) || "طالب العراق";
         state.aiMessages = [{
@@ -2215,11 +2282,12 @@ a{color:inherit;text-decoration:none}
       const info = state.account ? getActiveGradeInfo(state.account) : null;
       const gradeId = info && info.gradeObj ? info.gradeObj.id : 7;
       const branch = (state.account && state.account.branch) || "علمي";
-      const subjects = getSubjectsForGrade(gradeId, branch).filter((s) => !TEXTBOOK_ONLY_SUBJECTS.has(s));
+      const schoolType = (state.account && state.account.schoolType) || "عادي";
+      const subjects = getSubjectsForGrade(gradeId, branch, schoolType).filter((s) => !TEXTBOOK_ONLY_SUBJECTS.has(s));
 
       const scoresGrid = document.getElementById("scoresGrid");
-      if (scoresGrid && scoresGrid.dataset.renderedFor !== `${gradeId}-${branch}`) {
-        scoresGrid.dataset.renderedFor = `${gradeId}-${branch}`;
+      if (scoresGrid && scoresGrid.dataset.renderedFor !== `${gradeId}-${branch}-${schoolType}`) {
+        scoresGrid.dataset.renderedFor = `${gradeId}-${branch}-${schoolType}`;
         scoresGrid.innerHTML = subjects.map((subj) => {
           const val = (state.scores && state.scores[subj]) ?? "";
           return `
@@ -2258,13 +2326,15 @@ a{color:inherit;text-decoration:none}
       if (!sel || !state.account) return;
       const info = getActiveGradeInfo(state.account);
       if (!info) return;
-      const subs = getSubjectsForGrade(info.gradeObj.id, state.account.branch || "علمي");
-      const key = `${info.gradeObj.id}-${state.account.branch || "علمي"}`;
+      const st = state.account.schoolType || "عادي";
+      const subs = getSubjectsForGrade(info.gradeObj.id, state.account.branch || "علمي", st);
+      const key = `${info.gradeObj.id}-${state.account.branch || "علمي"}-${st}`;
       if (sel.dataset.renderedFor === key) return;
       sel.dataset.renderedFor = key;
       const prev = sel.value;
-      sel.innerHTML = subs.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      if (prev && subs.includes(prev)) sel.value = prev;
+      const allOpts = ["مراجعة عامة", ...subs];
+      sel.innerHTML = allOpts.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (prev && (prev === "مراجعة عامة" || subs.includes(prev))) sel.value = prev;
     }
 
     async function testGeminiConnection(rawKey) {
@@ -2310,7 +2380,9 @@ a{color:inherit;text-decoration:none}
       const proxyUrl = (DEFAULT_AI_PROXY_URL || "").trim();
       const info = state.account ? getActiveGradeInfo(state.account) : null;
       const gradeLabel = info ? info.label : "المرحلة الثانوية العراقية";
-      const systemText = `أنت مساعد دراسي ذكي للطلاب في العراق للمرحلة: ${gradeLabel}. التزم بالمنهج العراقي الرسمي فقط، واستخدم أمثلة ومواضيع حقيقية من الكتاب المنهجي العراقي دون تخمين. يمنع منعاً باتاً اختصار مواد الفيزياء أو الكيمياء أو الأحياء تحت اسم "علوم" — اذكر كل مادة باسمها الرسمي الدقيق.`;
+      const isMutSys = state.account && state.account.schoolType === "متميزين";
+      const mutNote = isMutSys ? " الطالب في مدارس المتميزين العراقية (يدرس الرياضيات والفيزياء والكيمياء والأحياء والحاسوب باللغة الإنكليزية، بالإضافة إلى اللغة الفرنسية؛ اشرح له بالمصطلحات الإنكليزية الرسمية المعتمدة في كتب المتميزين مع توضيح عربي مبسط)." : "";
+      const systemText = `أنت مساعد دراسي ذكي للطلاب في العراق للمرحلة: ${gradeLabel}.${mutNote} التزم بالمنهج العراقي الرسمي فقط، واستخدم أمثلة ومواضيع حقيقية من الكتاب المنهجي العراقي دون تخمين. يمنع منعاً باتاً اختصار مواد الفيزياء أو الكيمياء أو الأحياء تحت اسم "علوم" — اذكر كل مادة باسمها الرسمي الدقيق.`;
       const parts = [{ text: question }];
       if (imagePayload && imagePayload.base64) {
         parts.push({ inlineData: { mimeType: imagePayload.mimeType || "image/jpeg", data: imagePayload.base64 } });
@@ -2558,6 +2630,39 @@ a{color:inherit;text-decoration:none}
     });
 
     // --- Pomodoro Timer ---
+    let timerDurationMinutes = 25;
+    function setTimerDurationMinutes(mins) {
+      const m = Math.max(1, Math.min(180, parseInt(mins, 10) || 25));
+      timerDurationMinutes = m;
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = m * 60;
+      const btn = document.getElementById("timerToggleBtn");
+      if (btn) btn.textContent = "ابدأ";
+      const lbl = document.getElementById("timerDurationLabel");
+      if (lbl) lbl.textContent = String(m);
+      const inp = document.getElementById("timerCustomMinutes");
+      if (inp) inp.value = String(m);
+      document.querySelectorAll(".timer-preset-btn").forEach((b) => {
+        const active = parseInt(b.dataset.timerMin, 10) === m;
+        b.className = active
+          ? "timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition"
+          : "timer-preset-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 transition";
+      });
+      updateTimerDisplay();
+    }
+    document.addEventListener("click", (e) => {
+      const pBtn = e.target.closest(".timer-preset-btn");
+      if (pBtn && pBtn.dataset.timerMin) {
+        setTimerDurationMinutes(pBtn.dataset.timerMin);
+      }
+    });
+    document.getElementById("applyTimerMinutesBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("timerCustomMinutes");
+      setTimerDurationMinutes(inp ? inp.value : 25);
+      showToast(`تم ضبط المؤقت على ${timerDurationMinutes} دقيقة.`);
+    });
+
     function updateTimerDisplay() {
       const disp = document.getElementById("timerDisplay");
       if (!disp) return;
@@ -2586,9 +2691,9 @@ a{color:inherit;text-decoration:none}
             saveStorage();
             const cntEl = document.getElementById("completedSessionsCount");
             if (cntEl) cntEl.textContent = String(state.completedPomodoros);
-            timerSeconds = 25 * 60;
+            timerSeconds = timerDurationMinutes * 60;
             updateTimerDisplay();
-            showToast("أحسنت! اكتملت جلسة التركيز (25 دقيقة).");
+            showToast(`أحسنت! اكتملت جلسة التركيز (${timerDurationMinutes} دقيقة).`);
           }
         }, 1000);
       }
@@ -2596,7 +2701,7 @@ a{color:inherit;text-decoration:none}
     document.getElementById("timerResetBtn")?.addEventListener("click", () => {
       clearInterval(timerInterval);
       timerRunning = false;
-      timerSeconds = 25 * 60;
+      timerSeconds = timerDurationMinutes * 60;
       const btn = document.getElementById("timerToggleBtn");
       if (btn) btn.textContent = "ابدأ";
       updateTimerDisplay();
@@ -2767,6 +2872,15 @@ a{color:inherit;text-decoration:none}
         applyTheme();
         showToast("تم تحديث مظهر التطبيق.");
       });
+    });
+
+    document.getElementById("settingsSchoolType")?.addEventListener("change", (e) => {
+      if (!state.account) return;
+      state.account.schoolType = e.target.value === "متميزين" ? "متميزين" : "عادي";
+      if (state.account.schoolType === "متميزين") state.account.branch = "علمي";
+      saveStorage();
+      renderApp();
+      showToast(state.account.schoolType === "متميزين" ? "تم التحويل إلى منهج مدارس المتميزين." : "تم التحويل إلى المدارس العادية.");
     });
 
     document.getElementById("settingsDeviceSelect")?.addEventListener("change", (e) => {
@@ -2961,6 +3075,7 @@ a{color:inherit;text-decoration:none}
           gradeOverride: gradeVal,
           deviceMode: devMode,
           pin: "0000",
+          schoolType: document.getElementById("regSchoolType")?.value || "عادي",
           branch: "علمي"
         };
         state.unlocked = true;
