@@ -673,7 +673,7 @@ a{color:inherit;text-decoration:none}
               <input id="birthYearInput" type="number" min="2005" max="2016"
                 class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <button id="saveBirthYearBtn" id="updateBirthBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+            <button id="saveBirthYearBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
               حفظ المواليد
             </button>
           </div>
@@ -749,8 +749,8 @@ a{color:inherit;text-decoration:none}
             <h2 class="text-base font-bold text-slate-900 dark:text-white">🤖 ربط الذكاء الاصطناعي الحقيقي (Gemini API)</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">اختياري: أضف مفتاح Gemini API مجاني من Google AI Studio ليجيب المساعد الذكي عن أي سؤال في المنهج بدقة كاملة.</p>
           </div>
-          <form id="apiKeyForm" class="flex flex-wrap gap-2">
-            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." dir="ltr"
+          <form id="apiKeyForm" onsubmit="return false;" class="flex flex-wrap gap-2">
+            <input id="geminiApiKeyInput" type="password" placeholder="AQ.... أو AIzaSy..." dir="ltr"
               class="flex-1 min-w-[200px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
               حفظ المفتاح
@@ -852,6 +852,8 @@ a{color:inherit;text-decoration:none}
       measurementId: "G-CG4CCCRYSN"
     };
 
+    // رابط الوسيط السري على Cloudflare Worker (ضعه هنا ليعمل الذكاء الاصطناعي لكل الطلاب بدون كشف مفتاحك)
+    const DEFAULT_AI_PROXY_URL = "";
     const CURRENT_YEAR = 2026;
     const STORAGE_KEY = "iraq_secondary_app_v5";
 
@@ -1823,7 +1825,7 @@ a{color:inherit;text-decoration:none}
         email: emailVal,
         birthYear: birthVal,
         gradeOverride: gradeVal,
-        deviceMode: document.getElementById("regDeviceSelect")?.value || "auto",
+        deviceMode: (state.deviceMode = document.getElementById("regDeviceSelect")?.value || "auto"),
         pin: "0000",
         branch: "علمي"
       };
@@ -1973,6 +1975,8 @@ a{color:inherit;text-decoration:none}
 
     function renderDashboard(user) {
       document.getElementById("birthYearInput").value = user.birthYear || 2012;
+      const sgSync = document.getElementById("settingsGradeSelect");
+      if (sgSync) sgSync.value = user.gradeOverride || "auto";
       document.getElementById("settingsAccountEmail").textContent = `${user.name} • ${user.email}`;
       const birthErrorMsg = document.getElementById("birthErrorMsg");
       birthErrorMsg.classList.add("hidden");
@@ -2093,22 +2097,360 @@ a{color:inherit;text-decoration:none}
       renderDashboard(state.account);
     }
 
-    loadStorage();
-    renderApp();
-  
+    // --- Core Helpers (defined before renderApp) ---
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function copyTextSafe(txt) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(String(txt || ""));
+          showToast("تم نسخ الرابط.");
+          return;
+        }
+      } catch (_) {}
+      showToast("حدّد الرابط وانسخه يدوياً.");
+    }
+
+    function openModal(title, bodyHtml) {
+      const tEl = document.getElementById("modalTitle");
+      const bEl = document.getElementById("modalBody");
+      const mEl = document.getElementById("infoModal");
+      if (tEl) tEl.textContent = title || "";
+      if (bEl) bEl.innerHTML = bodyHtml || "";
+      if (mEl) mEl.classList.remove("hidden");
+    }
+
+    function isValidGeminiKeyFormat(key) {
+      const k = (key || "").trim();
+      return k.startsWith("AQ.") || k.startsWith("AIza");
+    }
+
+    function updateAiBadge() {
+      const badge = document.getElementById("aiModeBadge");
+      if (!badge) return;
+      const key = (state.apiKey || "").trim();
+      if ((DEFAULT_AI_PROXY_URL && DEFAULT_AI_PROXY_URL.startsWith("https://")) || isValidGeminiKeyFormat(key)) {
+        badge.textContent = "متصل بـ Gemini AI الحقيقي ✅";
+        badge.className = "text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full font-semibold";
+      } else if (key) {
+        badge.textContent = "تنبيه: المفتاح يجب أن يبدأ بـ AQ. أو AIza";
+        badge.className = "text-[11px] bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 px-2.5 py-1 rounded-full font-semibold";
+      } else {
+        badge.textContent = "وضع تجريبي (اربط Gemini API من الإعدادات)";
+        badge.className = "text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 px-2.5 py-1 rounded-full font-semibold";
+      }
+    }
+
+    function renderAiChat() {
+      const box = document.getElementById("aiChatBox");
+      if (!box) return;
+      const msgs = Array.isArray(state.aiMessages) ? state.aiMessages : [];
+      box.innerHTML = msgs.map((m) => {
+        const isUser = m.role === "user";
+        const safeText = escapeHtml(m.text || "")
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br>");
+        const imgTag = m.imageDataUrl
+          ? `<img src="${m.imageDataUrl}" alt="صورة مرفقة" class="max-w-[200px] rounded-xl mb-2 border border-white/20" />`
+          : "";
+        return `
+          <div class="flex ${isUser ? "justify-start" : "justify-end"}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+              isUser
+                ? "bg-emerald-600 text-white rounded-br-sm"
+                : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-bl-sm"
+            }">
+              ${imgTag}
+              <div>${safeText}</div>
+            </div>
+          </div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAiSection(gradeLabel) {
+      const chips = document.getElementById("aiQuickChips");
+      const prompts = [
+        "اشرح لي أول فصل مع مثال من الكتاب المنهجي",
+        "لخّص أهم القواعد أو التعاريف في المنهج",
+        "اعطني سؤالاً تدريبياً من الكتاب مع خطوات الحل"
+      ];
+      if (chips) {
+        chips.innerHTML = prompts.map((p) => `<button type="button" class="ai-chip-btn text-xs bg-emerald-50 dark:bg-emerald-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full transition" data-prompt="${escapeHtml(p)}">✨ ${escapeHtml(p)}</button>`).join("");
+      }
+      if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
+        const studentName = (state.account && state.account.name) || "طالب العراق";
+        state.aiMessages = [{
+          role: "ai",
+          text: `مرحباً بك يا ${studentName}! أنا مساعدك الذكي المخصص لمرحلة **${gradeLabel}**. اسألني عن أي درس أو أرفق صورة كتاب/ملزمة.`
+        }];
+      }
+      updateAiBadge();
+      renderAiChat();
+    }
+
+    function applyDeviceMode() {
+      const mode = state.deviceMode || "auto";
+      if (mode !== "auto") {
+        document.documentElement.setAttribute("data-device", mode);
+      } else {
+        const ua = navigator.userAgent || "";
+        const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isTablet = isIPad || /Tablet|Android(?!.*Mobile)/i.test(ua);
+        const device = isIPad ? "ipad" : (isTablet ? "tablet" : (window.innerWidth >= 1024 ? "desktop" : "phone"));
+        document.documentElement.setAttribute("data-device", device);
+      }
+      const sSel = document.getElementById("settingsDeviceSelect");
+      if (sSel) sSel.value = mode;
+    }
+
+    function renderStudyToolsInputs() {
+      const info = state.account ? getActiveGradeInfo(state.account) : null;
+      const gradeId = info && info.gradeObj ? info.gradeObj.id : 7;
+      const branch = (state.account && state.account.branch) || "علمي";
+      const subjects = getSubjectsForGrade(gradeId, branch).filter((s) => !TEXTBOOK_ONLY_SUBJECTS.has(s));
+
+      const scoresGrid = document.getElementById("scoresGrid");
+      if (scoresGrid && scoresGrid.dataset.renderedFor !== `${gradeId}-${branch}`) {
+        scoresGrid.dataset.renderedFor = `${gradeId}-${branch}`;
+        scoresGrid.innerHTML = subjects.map((subj) => {
+          const val = (state.scores && state.scores[subj]) ?? "";
+          return `
+            <label class="block text-xs">
+              <span class="block text-slate-600 dark:text-slate-300 mb-1 truncate">${escapeHtml(subj)}</span>
+              <input type="number" min="0" max="100" data-score-subj="${escapeHtml(subj)}" value="${escapeHtml(String(val))}" placeholder="0-100"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+            </label>`;
+        }).join("");
+      }
+
+      const schedGrid = document.getElementById("scheduleGrid");
+      if (schedGrid && !schedGrid.dataset.renderedFor) {
+        schedGrid.dataset.renderedFor = "1";
+        schedGrid.innerHTML = WEEK_DAYS.map((day) => {
+          const val = (state.schedule && state.schedule[day]) || "";
+          return `
+            <label class="block text-xs">
+              <span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">${escapeHtml(day)}</span>
+              <input type="text" data-sched-day="${escapeHtml(day)}" value="${escapeHtml(val)}" placeholder="رياضيات، فيزياء، عربي"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+            </label>`;
+        }).join("");
+      }
+    }
+
+    function renderStudyTools(subjects) {
+      populatePomodoroSubjects();
+      renderStudyToolsInputs();
+      const cntEl = document.getElementById("completedSessionsCount");
+      if (cntEl) cntEl.textContent = String(state.completedPomodoros || 0);
+    }
+
     function populatePomodoroSubjects() {
       const sel = document.getElementById("pomodoroSubjectSelect");
       if (!sel || !state.account) return;
       const info = getActiveGradeInfo(state.account);
       if (!info) return;
       const subs = getSubjectsForGrade(info.gradeObj.id, state.account.branch || "علمي");
+      const key = `${info.gradeObj.id}-${state.account.branch || "علمي"}`;
+      if (sel.dataset.renderedFor === key) return;
+      sel.dataset.renderedFor = key;
       const prev = sel.value;
       sel.innerHTML = subs.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       if (prev && subs.includes(prev)) sel.value = prev;
     }
-    setInterval(populatePomodoroSubjects, 1200);
 
+    async function testGeminiConnection(rawKey) {
+      const key = (rawKey || "").trim();
+      if (!key) return { ok: false, message: "الرجاء إدخال مفتاح API أولاً." };
+      if (!isValidGeminiKeyFormat(key)) {
+        return { ok: false, message: "تنبيه: مفتاح Gemini API يجب أن يبدأ بـ AQ. أو AIza... من Google AI Studio." };
+      }
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+      let lastErr = "تعذر الاتصال بالخادم.";
+      for (const model of models) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 15000);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "قل كلمة: متصل" }] }],
+              generationConfig: { maxOutputTokens: 16 }
+            })
+          });
+          clearTimeout(t);
+          if (res.ok) {
+            return { ok: true, message: `تم الاتصال بنجاح (${model}) ✅` };
+          }
+          const errData = await res.json().catch(() => ({}));
+          lastErr = (errData && errData.error && errData.error.message) || `خطأ HTTP ${res.status}`;
+          if (res.status === 400 || res.status === 403) {
+            return { ok: false, message: `المفتاح مرفوض: ${lastErr}` };
+          }
+        } catch (err) {
+          clearTimeout(t);
+          lastErr = (err && err.name === "AbortError") ? "انتهت مهلة الاتصال (15 ثانية)." : (err && err.message ? err.message : "خطأ شبكة");
+        }
+      }
+      return { ok: false, message: `فشل الاختبار: ${lastErr}` };
+    }
+
+    async function callGeminiApi(question, imagePayload) {
+      const key = (state.apiKey || "").trim();
+      const proxyUrl = (DEFAULT_AI_PROXY_URL || "").trim();
+      const info = state.account ? getActiveGradeInfo(state.account) : null;
+      const gradeLabel = info ? info.label : "المرحلة الثانوية العراقية";
+      const systemText = `أنت مساعد دراسي ذكي للطلاب في العراق للمرحلة: ${gradeLabel}. التزم بالمنهج العراقي الرسمي فقط، واستخدم أمثلة ومواضيع حقيقية من الكتاب المنهجي العراقي دون تخمين. يمنع منعاً باتاً اختصار مواد الفيزياء أو الكيمياء أو الأحياء تحت اسم "علوم" — اذكر كل مادة باسمها الرسمي الدقيق.`;
+      const parts = [{ text: question }];
+      if (imagePayload && imagePayload.base64) {
+        parts.push({ inlineData: { mimeType: imagePayload.mimeType || "image/jpeg", data: imagePayload.base64 } });
+      }
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+
+      // 1) إذا تم ضبط رابط الوسيط السري Cloudflare Worker: اتصل به بدون كشف أي مفتاح في المتصفح
+      if (proxyUrl && proxyUrl.startsWith("https://") && !isValidGeminiKeyFormat(key)) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        try {
+          const res = await fetch(proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents: [{ parts }],
+              models
+            })
+          });
+          clearTimeout(t);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.text) return data.text;
+          return `تعذّر الرد عبر الخادم الوسيط: ${data.error || "خطأ " + res.status}`;
+        } catch (err) {
+          clearTimeout(t);
+          return (err && err.name === "AbortError") ? "انتهت مهلة الاتصال بالخادم." : "تعذّر الاتصال بالخادم الوسيط.";
+        }
+      }
+
+      if (!isValidGeminiKeyFormat(key)) {
+        return `وضع تجريبي (${gradeLabel}): سؤالك "${question}" وصل! لتفعيل الإجابات الحقيقية من المنهج العراقي، أدخل مفتاح Gemini API (يبدأ بـ AQ. أو AIza...) من تبويب الإعدادات.`;
+      }
+      let lastErr = "تعذر الاتصال";
+      for (const model of models) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents: [{ parts }]
+            })
+          });
+          clearTimeout(t);
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+              ? data.candidates[0].content.parts.map((p) => p.text || "").join("\n").trim()
+              : "";
+            if (txt) return txt;
+          } else {
+            const errData = await res.json().catch(() => ({}));
+            lastErr = (errData && errData.error && errData.error.message) || `خطأ ${res.status}`;
+            if (res.status === 400 || res.status === 403) break;
+          }
+        } catch (err) {
+          clearTimeout(t);
+          lastErr = (err && err.name === "AbortError") ? "انتهت مهلة الاتصال." : (err && err.message ? err.message : "خطأ شبكة");
+        }
+      }
+      return `تعذّر الحصول على رد من Gemini: ${lastErr}`;
+    }
+
+    function switchAppTab(tabId) {
+      const validTabs = ["subjects", "notes", "tools", "ai", "settings"];
+      const target = validTabs.includes(tabId) ? tabId : "subjects";
+      state.activeTab = target;
+      validTabs.forEach((id) => {
+        const sec = document.getElementById("tab-" + id);
+        if (sec) {
+          const active = id === target;
+          sec.classList.toggle("hidden", !active);
+          sec.style.display = active ? (id === "ai" ? "flex" : "block") : "none";
+          if (id === "ai") sec.classList.toggle("flex-col", active);
+        }
+      });
+      document.querySelectorAll("#mainNav .nav-tab-btn").forEach((btn) => {
+        const isAct = btn.dataset.tab === target;
+        btn.classList.toggle("bg-white/20", isAct);
+        btn.classList.toggle("text-white", isAct);
+        btn.classList.toggle("border-white", isAct);
+        btn.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+      if (target === "notes") renderNotes();
+      if (target === "tools") renderStudyToolsInputs();
+      if (target === "ai") {
+        const info = state.account ? getActiveGradeInfo(state.account) : null;
+        const lbl = info ? info.label : "المرحلة الثانوية";
+        renderAiSection(lbl);
+      }
+    }
+
+    // --- Navigation & Tap Guard ---
+    document.getElementById("mainNav")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-tab-btn");
+      if (!btn || !btn.dataset.tab) return;
+      e.preventDefault();
+      switchAppTab(btn.dataset.tab);
+    });
+
+    if (!window.__mutafawwiqNavTapGuard) {
+      window.__mutafawwiqNavTapGuard = true;
+      let navDownPos = null;
+      document.addEventListener("pointerdown", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("#mainNav .nav-tab-btn, #mainNav [data-tab]") : null;
+        if (!btn) { navDownPos = null; return; }
+        navDownPos = { x: e.clientX, y: e.clientY, tab: btn.dataset.tab };
+      }, { passive: true });
+      document.addEventListener("pointerup", (e) => {
+        if (!navDownPos) return;
+        const btn = e.target && e.target.closest ? e.target.closest("#mainNav .nav-tab-btn, #mainNav [data-tab]") : null;
+        const dx = Math.abs(e.clientX - navDownPos.x);
+        const dy = Math.abs(e.clientY - navDownPos.y);
+        const tabId = (btn && btn.dataset.tab) || navDownPos.tab;
+        navDownPos = null;
+        if (dx < 12 && dy < 12 && tabId) {
+          setTimeout(() => {
+            if (state.activeTab !== tabId) switchAppTab(tabId);
+          }, 0);
+        }
+      }, { passive: true });
+    }
+
+    // --- Notes, Share & Delete ---
     document.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-note]");
+      if (delBtn) {
+        const noteId = String(delBtn.dataset.deleteNote || "");
+        if (!noteId) return;
+        state.notes = (state.notes || []).filter((x) => String(x.id) !== noteId);
+        saveStorage();
+        renderNotes();
+        showToast("تم حذف الملاحظة.");
+        return;
+      }
       const shareBtn = e.target.closest(".share-note-btn");
       if (shareBtn) {
         const note = (state.notes || []).find((x) => String(x.id) === String(shareBtn.dataset.shareNote));
@@ -2119,6 +2461,7 @@ a{color:inherit;text-decoration:none}
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ الملاحظة للمشاركة.")).catch(() => {});
         }
+        return;
       }
       const watchBtn = e.target.closest("[data-watch-url]");
       if (watchBtn) {
@@ -2129,7 +2472,7 @@ a{color:inherit;text-decoration:none}
       }
     });
 
-    // Enhance Ministerial button into quick filter bank modal when clicked
+    // --- Ministerial Quick Bank ---
     const minLink = document.getElementById("ministerialLink");
     if (minLink && !minLink.dataset.bankWired) {
       minLink.dataset.bankWired = "1";
@@ -2148,7 +2491,7 @@ a{color:inherit;text-decoration:none}
       });
     }
 
-  
+    // --- Bug Report Modal ---
     function openBugReportModal() {
       const info = state.account ? getActiveGradeInfo(state.account) : null;
       const device = document.documentElement.getAttribute("data-device") || "unknown";
@@ -2173,7 +2516,7 @@ a{color:inherit;text-decoration:none}
             ${categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
           </select>
           <div id="bugApiTip" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 text-[11px] text-amber-900 dark:text-amber-200">
-            💡 نصيحة مفتاح الذكاء الاصطناعي: مفاتيح Gemini تبدأ بـ <code>AIza...</code> (وليس <code>AQ.</code>). افتح (Google AI Studio) وأنشئ مفتاح API جديداً ثم الصقه في الإعدادات.
+            💡 نصيحة مفتاح الذكاء الاصطناعي: مفاتيح Gemini الجديدة من Google AI Studio تبدأ بـ <code>AQ.</code> (والقديمة بـ <code>AIza...</code>) وكلاهما مدعوم في التطبيق.
           </div>
           <textarea id="bugReportText" rows="4" placeholder="اكتب تفاصيل المشكلة أو ملاحظتك (غير ذلك)..."
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs"></textarea>
@@ -2213,56 +2556,208 @@ a{color:inherit;text-decoration:none}
         openBugReportModal();
       }
     });
-function switchAppTab(tabId) {
-      const validTabs = ["subjects", "notes", "tools", "ai", "settings"];
-      const target = validTabs.includes(tabId) ? tabId : "subjects";
-      state.activeTab = target;
-      validTabs.forEach((id) => {
-        const sec = document.getElementById("tab-" + id);
-        if (sec) {
-          const active = id === target;
-          sec.classList.toggle("hidden", !active);
-          sec.style.display = active ? (id === "ai" ? "flex" : "block") : "none";
-          if (id === "ai") {
-            sec.classList.toggle("flex-col", active);
-          }
-        }
-      });
-      document.querySelectorAll("#mainNav .nav-tab-btn").forEach((btn) => {
-        const isAct = btn.dataset.tab === target;
-        btn.classList.toggle("bg-white/20", isAct);
-        btn.classList.toggle("text-white", isAct);
-        btn.classList.toggle("border-white", isAct);
-        btn.setAttribute("aria-selected", isAct ? "true" : "false");
-      });
-      if (target === "notes" && typeof renderNotes === "function") {
-        try { renderNotes(); } catch (_) {}
-      }
-      if (target === "ai") {
-        try {
-          const info = state.account ? getActiveGradeInfo(state.account) : null;
-          const lbl = info ? info.label : "المرحلة الثانوية";
-          if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
-            const studentName = (state.account && state.account.name) || "طالب العراق";
-            state.aiMessages = [{
-              role: "ai",
-              text: `مرحباً بك يا ${studentName}! أنا مساعدك الذكي المخصص لمرحلة **${lbl}**. اسألني عن أي درس أو أرفق صورة كتاب/ملزمة.`
-            }];
-          }
-          if (typeof renderAiSection === "function") renderAiSection(lbl);
-          if (typeof renderAiChat === "function") renderAiChat();
-        } catch (_) {}
-      }
+
+    // --- Pomodoro Timer ---
+    function updateTimerDisplay() {
+      const disp = document.getElementById("timerDisplay");
+      if (!disp) return;
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const secs = String(timerSeconds % 60).padStart(2, "0");
+      disp.textContent = `${mins}:${secs}`;
     }
-    document.getElementById("mainNav")?.addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-tab-btn");
-      if (!btn || !btn.dataset.tab) return;
-      e.preventDefault();
-      switchAppTab(btn.dataset.tab);
+    document.getElementById("timerToggleBtn")?.addEventListener("click", () => {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        if (btn) btn.textContent = "ابدأ";
+      } else {
+        timerRunning = true;
+        if (btn) btn.textContent = "إيقاف";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            if (btn) btn.textContent = "ابدأ";
+            state.completedPomodoros = (state.completedPomodoros || 0) + 1;
+            saveStorage();
+            const cntEl = document.getElementById("completedSessionsCount");
+            if (cntEl) cntEl.textContent = String(state.completedPomodoros);
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            showToast("أحسنت! اكتملت جلسة التركيز (25 دقيقة).");
+          }
+        }, 1000);
+      }
+    });
+    document.getElementById("timerResetBtn")?.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 25 * 60;
+      const btn = document.getElementById("timerToggleBtn");
+      if (btn) btn.textContent = "ابدأ";
+      updateTimerDisplay();
     });
 
-  
-    // Direct resilient Settings handlers (theme, API key, test, switch, logout, delete)
+    // --- Exemption Calculator & Weekly Schedule ---
+    document.addEventListener("input", (e) => {
+      const sInp = e.target && e.target.closest ? e.target.closest("[data-score-subj]") : null;
+      if (sInp) {
+        state.scores = state.scores || {};
+        state.scores[sInp.dataset.scoreSubj] = sInp.value;
+        saveStorage();
+        return;
+      }
+      const dInp = e.target && e.target.closest ? e.target.closest("[data-sched-day]") : null;
+      if (dInp) {
+        state.schedule = state.schedule || {};
+        state.schedule[dInp.dataset.schedDay] = dInp.value;
+        saveStorage();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const calcBtn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!calcBtn || !calcBtn.textContent || !calcBtn.textContent.includes("احسب الإعفاء")) return;
+      const inputs = Array.from(document.querySelectorAll("[data-score-subj]"));
+      const nums = inputs.map((el) => parseFloat(el.value)).filter((n) => !Number.isNaN(n));
+      if (nums.length === 0) {
+        showToast("أدخل درجة واحدة على الأقل لحساب الإعفاء.");
+        return;
+      }
+      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+      const minScore = Math.min(...nums);
+      const generalExempt = avg >= 85 && minScore >= 75;
+      const individualCount = nums.filter((n) => n >= 90).length;
+      const msg = `المعدل: ${avg.toFixed(1)} • ${generalExempt ? "مؤهل للإعفاء العام ✅" : "غير مؤهل للإعفاء العام"} • مواد الإعفاء الفردي (90+): ${individualCount}`;
+      let resBox = document.getElementById("exemptionResultBox");
+      if (!resBox) {
+        resBox = document.createElement("div");
+        resBox.id = "exemptionResultBox";
+        resBox.className = "mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200";
+        document.getElementById("scoresGrid")?.parentElement?.appendChild(resBox);
+      }
+      resBox.textContent = msg;
+      showToast("تم حساب الإعفاء.");
+    });
+
+    // --- AI Chat, Image Upload (compressed) & Voice ---
+    let pendingAiImage = null;
+    function clearPendingAiImage() {
+      pendingAiImage = null;
+      const bar = document.getElementById("aiImagePreviewBar");
+      const inp = document.getElementById("aiImageInput");
+      if (bar) bar.classList.add("hidden");
+      if (inp) inp.value = "";
+    }
+    document.getElementById("aiImageBtn")?.addEventListener("click", () => {
+      document.getElementById("aiImageInput")?.click();
+    });
+    document.getElementById("aiClearImageBtn")?.addEventListener("click", clearPendingAiImage);
+    document.getElementById("aiImageInput")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          pendingAiImage = {
+            name: file.name,
+            mimeType: "image/jpeg",
+            dataUrl,
+            base64: dataUrl.split(",")[1] || ""
+          };
+          const bar = document.getElementById("aiImagePreviewBar");
+          const prevImg = document.getElementById("aiImagePreviewImg");
+          const prevName = document.getElementById("aiImagePreviewName");
+          if (prevImg) prevImg.src = dataUrl;
+          if (prevName) prevName.textContent = file.name;
+          if (bar) bar.classList.remove("hidden");
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("aiMicBtn")?.addEventListener("click", () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("المتصفح لا يدعم الإدخال الصوتي المباشر.");
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "ar-IQ";
+        rec.interimResults = false;
+        const st = document.getElementById("micStatusText");
+        if (st) st.textContent = "🎙️ جاري الاستماع...";
+        rec.onresult = (ev) => {
+          const txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          const qInp = document.getElementById("aiQuestionInput");
+          if (qInp && txt) qInp.value = txt;
+          if (st) st.textContent = "اسأل عن المنهج العراقي أو أرفق صورة كتاب/ملزمة";
+        };
+        rec.onerror = () => {
+          if (st) st.textContent = "اسأل عن المنهج العراقي أو أرفق صورة كتاب/ملزمة";
+        };
+        rec.start();
+      } catch (_) {}
+    });
+
+    async function submitAiQuestion(questionText) {
+      const q = (questionText || "").trim();
+      if (!q && !pendingAiImage) return;
+      const displayQ = q || "اشرح لي هذه الصورة من المنهج.";
+      const imgSnap = pendingAiImage ? { ...pendingAiImage } : null;
+      clearPendingAiImage();
+      state.aiMessages.push({
+        role: "user",
+        text: displayQ,
+        imageDataUrl: imgSnap ? imgSnap.dataUrl : null
+      });
+      state.aiMessages.push({ role: "ai", text: "⏳ جاري التفكير..." });
+      renderAiChat();
+
+      const reply = await callGeminiApi(displayQ, imgSnap);
+      state.aiMessages[state.aiMessages.length - 1] = { role: "ai", text: reply };
+      renderAiChat();
+    }
+
+    document.getElementById("aiForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const inp = document.getElementById("aiQuestionInput");
+      const val = (inp ? inp.value : "").trim();
+      if (!val && !pendingAiImage) return;
+      if (inp) inp.value = "";
+      submitAiQuestion(val);
+    });
+
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest(".ai-chip-btn");
+      if (!chip || !chip.dataset.prompt) return;
+      document.getElementById("infoModal")?.classList.add("hidden");
+      switchAppTab("ai");
+      submitAiQuestion(chip.dataset.prompt);
+    });
+
+    // --- Settings, API Key, Grade, Birth Year, Account Switch ---
     document.querySelectorAll(".theme-btn").forEach((btn) => {
       if (btn.dataset.wiredTheme) return;
       btn.dataset.wiredTheme = "1";
@@ -2274,11 +2769,20 @@ function switchAppTab(tabId) {
       });
     });
 
+    document.getElementById("settingsDeviceSelect")?.addEventListener("change", (e) => {
+      state.deviceMode = e.target.value || "auto";
+      if (state.account) state.account.deviceMode = state.deviceMode;
+      saveStorage();
+      applyDeviceMode();
+      showToast("تم تحديث توافق الجهاز.");
+    });
+
     document.getElementById("settingsSwitchAccountBtn")?.addEventListener("click", () => {
       state.account = null;
       state.unlocked = false;
       saveStorage();
       renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
       showToast("تم فتح شاشة إنشاء/تبديل الحساب.");
     });
 
@@ -2288,6 +2792,7 @@ function switchAppTab(tabId) {
       state.account = null;
       saveStorage();
       renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     document.getElementById("settingsDeleteAccountBtn")?.addEventListener("click", () => {
@@ -2297,59 +2802,71 @@ function switchAppTab(tabId) {
       state.unlocked = false;
       saveStorage();
       renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
       showToast("تم حذف الحساب والبيانات المحلية.");
     });
+
+    async function handleSaveAndTestApiKey() {
+      const inp = document.getElementById("geminiApiKeyInput");
+      const val = (inp ? inp.value : "").trim();
+      state.apiKey = val;
+      try { localStorage.setItem(STORAGE_KEY + "_api_key", val); } catch (_) {}
+      saveStorage();
+      updateAiBadge();
+      const resEl = document.getElementById("apiKeyTestResult");
+      if (!val) {
+        if (resEl) { resEl.classList.add("hidden"); resEl.textContent = ""; }
+        showToast("تم مسح المفتاح.");
+        return;
+      }
+      if (resEl) {
+        resEl.textContent = "تم حفظ المفتاح محلياً • جاري فحص الاتصال...";
+        resEl.className = "text-xs mt-1.5 font-semibold text-emerald-700 dark:text-emerald-300";
+        resEl.classList.remove("hidden");
+      }
+      const test = await testGeminiConnection(val);
+      if (resEl) {
+        resEl.textContent = test.message;
+        resEl.className = `text-xs mt-1.5 font-semibold ${test.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`;
+        resEl.classList.remove("hidden");
+      }
+      showToast(test.ok ? "تم ربط مفتاح الذكاء الاصطناعي بنجاح!" : "تم حفظ المفتاح، راجع نتيجة الفحص.");
+    }
 
     const apiFormEl = document.getElementById("apiKeyForm");
     if (apiFormEl && !apiFormEl.dataset.wiredApi) {
       apiFormEl.dataset.wiredApi = "1";
-      apiFormEl.addEventListener("submit", async (e) => {
+      apiFormEl.addEventListener("submit", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const inp = document.getElementById("geminiApiKeyInput");
-        const val = (inp ? inp.value : "").trim();
-        state.apiKey = val;
-        try { localStorage.setItem(STORAGE_KEY + "_api_key", val); } catch (_) {}
-        saveStorage();
-        if (typeof updateAiBadge === "function") updateAiBadge();
-        const resEl = document.getElementById("apiKeyTestResult");
-        if (!val) {
-          if (resEl) { resEl.classList.add("hidden"); resEl.textContent = ""; }
-          showToast("تم مسح المفتاح.");
-          return;
-        }
-        if (resEl) {
-          resEl.textContent = "تم حفظ المفتاح محلياً • جاري فحص الاتصال...";
-          resEl.className = "text-xs mt-1.5 font-semibold text-emerald-700 dark:text-emerald-300";
-          resEl.classList.remove("hidden");
-        }
-        if (typeof testGeminiConnection === "function") {
-          const test = await testGeminiConnection(val);
-          if (resEl) {
-            resEl.textContent = test.message;
-            resEl.className = `text-xs mt-1.5 font-semibold ${test.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`;
-            resEl.classList.remove("hidden");
-          }
-        }
+        handleSaveAndTestApiKey();
       });
     }
+    document.getElementById("testApiKeyBtn")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      handleSaveAndTestApiKey();
+    });
 
-  
     const byBtn = document.getElementById("saveBirthYearBtn");
     const saveBy = () => {
       if (!state.account) return;
       const yr = parseInt(document.getElementById("birthYearInput")?.value || "", 10);
-      if (!yr) return;
+      if (!yr || yr < 1995 || yr > 2020) {
+        showToast("أدخل سنة ميلاد صحيحة (مثلاً بين 2008 و2015).");
+        return;
+      }
       state.account.birthYear = yr;
       state.account.gradeOverride = "auto";
       saveStorage();
       renderApp();
-      showToast("تم تحديث المواليد وتحديث الصف تلقائياً.");
+      const info = getActiveGradeInfo(state.account);
+      showToast(info ? `تم تحديث المواليد إلى ${yr} (${info.label}).` : `تم تحديث المواليد إلى ${yr}.`);
     };
     if (byBtn && !byBtn.dataset.wiredBy) {
       byBtn.dataset.wiredBy = "1";
       byBtn.addEventListener("click", saveBy);
     }
+
     const sgSel = document.getElementById("settingsGradeSelect");
     if (sgSel && !sgSel.dataset.wiredSg) {
       sgSel.dataset.wiredSg = "1";
@@ -2358,11 +2875,11 @@ function switchAppTab(tabId) {
         state.account.gradeOverride = sgSel.value || "auto";
         saveStorage();
         renderApp();
-        showToast("تم تحديث الصف الدراسي.");
+        const info = getActiveGradeInfo(state.account);
+        showToast(info ? `تم تغيير الصف إلى: ${info.label}.` : "تم تحديث الصف الدراسي.");
       });
     }
 
-  
     document.addEventListener("click", (e) => {
       const bBtn = e.target.closest("[data-branch]");
       if (!bBtn || !state.account) return;
@@ -2374,6 +2891,11 @@ function switchAppTab(tabId) {
       showToast(`تم التحويل إلى الفرع ${br}.`);
     });
 
+    // --- Initial Boot ---
+    loadStorage();
+    applyDeviceMode();
+    renderApp();
+    if (state.account) switchAppTab(state.activeTab || "subjects");
   </script>
 
   <script type="module">
@@ -2416,7 +2938,7 @@ function switchAppTab(tabId) {
         };
       }
     } catch (_) {}
-  
+
     document.getElementById("firebaseGoogleSignInBtn")?.addEventListener("click", async () => {
       const fb = window.mutafawwiqFirebase;
       if (!fb || !fb.signInGoogle) {
@@ -2430,185 +2952,26 @@ function switchAppTab(tabId) {
         const emailVal = (u && u.email) || (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
         const birthVal = parseInt(document.getElementById("regBirthYear")?.value || "2012", 10);
         const gradeVal = document.getElementById("regGradeSelect")?.value || "auto";
-        state.account = { name: nameVal, email: emailVal, birthYear: birthVal, gradeOverride: gradeVal,
-        deviceMode: document.getElementById("regDeviceSelect")?.value || "auto", pin: "0000", branch: "علمي" };
+        const devMode = document.getElementById("regDeviceSelect")?.value || "auto";
+        state.deviceMode = devMode;
+        state.account = {
+          name: nameVal,
+          email: emailVal,
+          birthYear: birthVal,
+          gradeOverride: gradeVal,
+          deviceMode: devMode,
+          pin: "0000",
+          branch: "علمي"
+        };
         state.unlocked = true;
         saveStorage();
+        applyDeviceMode();
         renderApp();
         showToast(`مرحباً بك يا ${nameVal}!`);
       } catch (err) {
         showToast("تعذّر دخول Google: " + (err && err.message ? err.message : "تأكد من تفعيل Google في Firebase."));
       }
     });
-
-  
-    function renderAiSection(gradeLabel) {
-      const chips = document.getElementById("aiQuickChips");
-      const prompts = [
-        "اشرح لي أول فصل مع مثال من الكتاب المنهجي",
-        "لخّص أهم القواعد أو التعاريف في المنهج",
-        "اعطني سؤالاً تدريبياً من الكتاب مع خطوات الحل"
-      ];
-      if (chips) {
-        chips.innerHTML = prompts.map((p) => `<button type="button" class="ai-chip-btn text-xs bg-emerald-50 dark:bg-emerald-950/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full transition" data-prompt="${escapeHtml(p)}">✨ ${escapeHtml(p)}</button>`).join("");
-      }
-      if (!Array.isArray(state.aiMessages) || state.aiMessages.length === 0) {
-        const studentName = (state.account && state.account.name) || "طالب العراق";
-        state.aiMessages = [{
-          role: "ai",
-          text: `مرحباً بك يا ${studentName}! أنا مساعدك الذكي المخصص لمرحلة **${gradeLabel}**. اسألني عن أي درس أو أرفق صورة كتاب/ملزمة.`
-        }];
-      }
-      updateAiBadge();
-      renderAiChat();
-    }
-
-  
-    document.addEventListener("click", (e) => {
-      const delBtn = e.target.closest("[data-delete-note]");
-      if (!delBtn) return;
-      const noteId = String(delBtn.dataset.deleteNote || "");
-      if (!noteId) return;
-      state.notes = (state.notes || []).filter((x) => String(x.id) !== noteId);
-      saveStorage();
-      if (typeof renderNotes === "function") renderNotes();
-      showToast("تم حذف الملاحظة.");
-    });
-
-  
-    if (!window.__mutafawwiqDocNavWired) {
-      window.__mutafawwiqDocNavWired = true;
-      document.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest("#mainNav .nav-tab-btn, #mainNav [data-tab]") : null;
-        if (!btn) return;
-        const tabId = btn.dataset.tab;
-        if (!tabId) return;
-        e.preventDefault();
-        if (typeof switchAppTab === "function") {
-          switchAppTab(tabId);
-        }
-      });
-    }
-
-  
-    function applyDeviceMode() {
-      const mode = state.deviceMode || "auto";
-      if (mode !== "auto") {
-        document.documentElement.setAttribute("data-device", mode);
-      }
-      const sSel = document.getElementById("settingsDeviceSelect");
-      if (sSel) sSel.value = mode;
-    }
-    document.getElementById("settingsDeviceSelect")?.addEventListener("change", (e) => {
-      state.deviceMode = e.target.value || "auto";
-      saveStorage();
-      applyDeviceMode();
-      showToast("تم تحديث توافق الجهاز.");
-    });
-
-  
-    if (!window.__mutafawwiqNavTapGuard) {
-      window.__mutafawwiqNavTapGuard = true;
-      let navDownPos = null;
-      document.addEventListener("pointerdown", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest("#mainNav .nav-tab-btn, #mainNav [data-tab]") : null;
-        if (!btn) { navDownPos = null; return; }
-        navDownPos = { x: e.clientX, y: e.clientY, tab: btn.dataset.tab };
-      }, { passive: true });
-      document.addEventListener("pointerup", (e) => {
-        if (!navDownPos) return;
-        const btn = e.target && e.target.closest ? e.target.closest("#mainNav .nav-tab-btn, #mainNav [data-tab]") : null;
-        const dx = Math.abs(e.clientX - navDownPos.x);
-        const dy = Math.abs(e.clientY - navDownPos.y);
-        const tabId = (btn && btn.dataset.tab) || navDownPos.tab;
-        navDownPos = null;
-        if (dx < 12 && dy < 12 && tabId && typeof switchAppTab === "function") {
-          setTimeout(() => {
-            if (state.activeTab !== tabId) switchAppTab(tabId);
-          }, 0);
-        }
-      }, { passive: true });
-    }
-
-  
-    function renderStudyToolsInputs() {
-      const info = state.account ? getActiveGradeInfo(state.account) : null;
-      const gradeId = info && info.gradeObj ? info.gradeObj.id : 7;
-      const branch = (state.account && state.account.branch) || "علمي";
-      const subjects = getSubjectsForGrade(gradeId, branch).filter((s) => !TEXTBOOK_ONLY_SUBJECTS.has(s));
-
-      const scoresGrid = document.getElementById("scoresGrid");
-      if (scoresGrid && scoresGrid.dataset.renderedFor !== `${gradeId}-${branch}`) {
-        scoresGrid.dataset.renderedFor = `${gradeId}-${branch}`;
-        scoresGrid.innerHTML = subjects.map((subj) => {
-          const val = (state.scores && state.scores[subj]) ?? "";
-          return `
-            <label class="block text-xs">
-              <span class="block text-slate-600 dark:text-slate-300 mb-1 truncate">${escapeHtml(subj)}</span>
-              <input type="number" min="0" max="100" data-score-subj="${escapeHtml(subj)}" value="${escapeHtml(String(val))}" placeholder="0-100"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
-            </label>`;
-        }).join("");
-      }
-
-      const schedGrid = document.getElementById("scheduleGrid");
-      if (schedGrid && !schedGrid.dataset.renderedFor) {
-        schedGrid.dataset.renderedFor = "1";
-        schedGrid.innerHTML = WEEK_DAYS.map((day) => {
-          const val = (state.schedule && state.schedule[day]) || "";
-          return `
-            <label class="block text-xs">
-              <span class="block font-bold text-slate-700 dark:text-slate-200 mb-1">${escapeHtml(day)}</span>
-              <input type="text" data-sched-day="${escapeHtml(day)}" value="${escapeHtml(val)}" placeholder="رياضيات، فيزياء، عربي"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
-            </label>`;
-        }).join("");
-      }
-    }
-
-    document.addEventListener("input", (e) => {
-      const sInp = e.target && e.target.closest ? e.target.closest("[data-score-subj]") : null;
-      if (sInp) {
-        state.scores = state.scores || {};
-        state.scores[sInp.dataset.scoreSubj] = sInp.value;
-        saveStorage();
-        return;
-      }
-      const dInp = e.target && e.target.closest ? e.target.closest("[data-sched-day]") : null;
-      if (dInp) {
-        state.schedule = state.schedule || {};
-        state.schedule[dInp.dataset.schedDay] = dInp.value;
-        saveStorage();
-      }
-    });
-
-    document.addEventListener("click", (e) => {
-      const calcBtn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (!calcBtn || !calcBtn.textContent || !calcBtn.textContent.includes("احسب الإعفاء")) return;
-      const inputs = Array.from(document.querySelectorAll("[data-score-subj]"));
-      const nums = inputs.map((el) => parseFloat(el.value)).filter((n) => !Number.isNaN(n));
-      if (nums.length === 0) {
-        showToast("أدخل درجة واحدة على الأقل لحساب الإعفاء.");
-        return;
-      }
-      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
-      const minScore = Math.min(...nums);
-      const generalExempt = avg >= 85 && minScore >= 75;
-      const individualCount = nums.filter((n) => n >= 90).length;
-      const msg = `المعدل: ${avg.toFixed(1)} • ${generalExempt ? "مؤهل للإعفاء العام ✅" : "غير مؤهل للإعفاء العام"} • مواد الإعفاء الفردي (90+): ${individualCount}`;
-      let resBox = document.getElementById("exemptionResultBox");
-      if (!resBox) {
-        resBox = document.createElement("div");
-        resBox.id = "exemptionResultBox";
-        resBox.className = "mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200";
-        document.getElementById("scoresGrid")?.parentElement?.appendChild(resBox);
-      }
-      resBox.textContent = msg;
-      showToast("تم حساب الإعفاء.");
-    });
-
-    setInterval(renderStudyToolsInputs, 1200);
-
   </script>
 
 </body>
